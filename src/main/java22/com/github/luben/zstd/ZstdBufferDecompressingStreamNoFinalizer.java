@@ -103,13 +103,12 @@ public class ZstdBufferDecompressingStreamNoFinalizer extends BaseZstdBufferDeco
         if (dstSize < 0) {
             return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
         }
-        if (srcOffset + srcSize > sourceArr.length) {
+        if (srcSize > sourceArr.length - srcOffset) {
             return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
         }
-        if (dstOffset + dstSize > targetArr.length) {
+        if (dstSize > targetArr.length - dstOffset) {
             return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
         }
-
         dstPos.set(dstOffset);
         srcPos.set(srcOffset);
         long result = ZstdBinding.decompressStream(

@@ -27,7 +27,7 @@ public class ZstdDictTrainer {
     }
 
     public synchronized boolean addSample(byte @NotNull [] sample) {
-        if (filledSize + sample.length > allocatedSize) {
+        if (sample.length > allocatedSize - filledSize) {
             return false;
         }
         trainingSamples.put(sample);

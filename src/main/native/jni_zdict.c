@@ -40,7 +40,7 @@ JNIEXPORT jlong Java_com_github_luben_zstd_Zstd_trainFromBuffer0
         jbyteArray sample = (*env)->GetObjectArrayElement(env, samples, i);
         jsize length = (*env)->GetArrayLength(env, sample);
         // sample concurrently modified in place - guard agains buffer overflow
-        if (length + cursor > samples_buffer_size) {
+        if (length > samples_buffer_size - cursor) {
             jclass eClass = (*env)->FindClass(env, "java/lang/RuntimeException");
             (*env)->ThrowNew(env, eClass, "concurrent modification of samples");
             goto E3;

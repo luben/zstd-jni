@@ -99,9 +99,9 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDirectBufferCompressingSt
 
     size_t size = -ZSTD_error_memory_allocation;
     jsize dst_cap = (*env)->GetDirectBufferCapacity(env, dst_buf);
-    if (dst_offset + dst_size > dst_cap) return -ZSTD_error_dstSize_tooSmall;
+    if (dst_size < 0 || dst_offset < 0 || dst_size > dst_cap - dst_offset) return -ZSTD_error_dstSize_tooSmall;
     jsize src_cap = (*env)->GetDirectBufferCapacity(env, src_buf);
-    if (src_offset + src_size > src_cap) return -ZSTD_error_srcSize_wrong;
+    if (src_size < 0 || src_offset < 0 || src_size > src_cap - src_offset) return -ZSTD_error_srcSize_wrong;
     char *dst_buf_ptr = (char*)(*env)->GetDirectBufferAddress(env, dst_buf);
     if (dst_buf_ptr == NULL) goto E1;
     char *src_buf_ptr = (char*)(*env)->GetDirectBufferAddress(env, src_buf);
@@ -128,7 +128,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDirectBufferCompressingSt
     size_t size = -ZSTD_error_memory_allocation;
 
     jsize dst_cap = (*env)->GetDirectBufferCapacity(env, dst_buf);
-    if (dst_offset + dst_size > dst_cap) return -ZSTD_error_dstSize_tooSmall;
+    if (dst_size < 0 || dst_offset < 0 || dst_size > dst_cap - dst_offset) return -ZSTD_error_dstSize_tooSmall;
     char *dst_buf_ptr = (char*)(*env)->GetDirectBufferAddress(env, dst_buf);
 
     if (dst_buf_ptr != NULL) {
@@ -150,7 +150,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDirectBufferCompressingSt
     size_t size = -ZSTD_error_memory_allocation;
 
     jsize dst_cap = (*env)->GetDirectBufferCapacity(env, dst_buf);
-    if (dst_offset + dst_size > dst_cap) return -ZSTD_error_dstSize_tooSmall;
+    if (dst_size < 0 || dst_offset < 0 || dst_size > dst_cap - dst_offset) return -ZSTD_error_dstSize_tooSmall;
     char *dst_buf_ptr = (char*)(*env)->GetDirectBufferAddress(env, dst_buf);
     if (dst_buf_ptr != NULL) {
         ZSTD_outBuffer output = { dst_buf_ptr + dst_offset, dst_size, 0 };

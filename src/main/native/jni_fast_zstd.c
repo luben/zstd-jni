@@ -144,7 +144,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_decompressFastDict0
     jsize dst_size = (*env)->GetArrayLength(env, dst);
     jsize src_size = (*env)->GetArrayLength(env, src);
     if (dst_offset > dst_size) return -ZSTD_error_dstSize_tooSmall;
-    if (src_size < (src_offset + src_length)) return -ZSTD_error_srcSize_wrong;
+    if (src_length > src_size - src_offset) return -ZSTD_error_srcSize_wrong;
     dst_size -= dst_offset;
     void *dst_buff = (*env)->GetPrimitiveArrayCritical(env, dst, NULL);
     if (dst_buff == NULL) goto E1;
@@ -179,7 +179,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_compressFastDict0
     jsize dst_size = (*env)->GetArrayLength(env, dst);
     jsize src_size = (*env)->GetArrayLength(env, src);
     if (dst_offset > dst_size) return -ZSTD_error_dstSize_tooSmall;
-    if (src_size < (src_offset + src_length)) return -ZSTD_error_srcSize_wrong;
+    if (src_length > src_size - src_offset) return -ZSTD_error_srcSize_wrong;
     dst_size -= dst_offset;
     void *dst_buff = (*env)->GetPrimitiveArrayCritical(env, dst, NULL);
     if (dst_buff == NULL) goto E1;
@@ -588,9 +588,9 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdCompressCtx_compressDirec
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
     jsize dst_cap = (*env)->GetDirectBufferCapacity(env, dst);
-    if (dst_offset + dst_size > dst_cap) return -ZSTD_error_dstSize_tooSmall;
+    if (dst_size > dst_cap - dst_offset) return -ZSTD_error_dstSize_tooSmall;
     jsize src_cap = (*env)->GetDirectBufferCapacity(env, src);
-    if (src_offset + src_size > src_cap) return -ZSTD_error_srcSize_wrong;
+    if (src_size > src_cap - src_offset) return -ZSTD_error_srcSize_wrong;
 
     ZSTD_CCtx* cctx = (ZSTD_CCtx*)(intptr_t) ptr;
 
@@ -616,8 +616,8 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdCompressCtx_compressByteA
     if (0 > src_offset) return -ZSTD_error_srcSize_wrong;
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
-    if (src_offset + src_size > (*env)->GetArrayLength(env, src)) return -ZSTD_error_srcSize_wrong;
-    if (dst_offset + dst_size > (*env)->GetArrayLength(env, dst)) return -ZSTD_error_dstSize_tooSmall;
+    if (src_size > (*env)->GetArrayLength(env, src) - src_offset) return -ZSTD_error_srcSize_wrong;
+    if (dst_size > (*env)->GetArrayLength(env, dst) - dst_offset) return -ZSTD_error_dstSize_tooSmall;
 
     ZSTD_CCtx* cctx = (ZSTD_CCtx*)(intptr_t) ptr;
 
@@ -891,9 +891,9 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDecompressCtx_decompressD
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
     jsize dst_cap = (*env)->GetDirectBufferCapacity(env, dst);
-    if (dst_offset + dst_size > dst_cap) return -ZSTD_error_dstSize_tooSmall;
+    if (dst_size > dst_cap - dst_offset) return -ZSTD_error_dstSize_tooSmall;
     jsize src_cap = (*env)->GetDirectBufferCapacity(env, src);
-    if (src_offset + src_size > src_cap) return -ZSTD_error_srcSize_wrong;
+    if (src_size > src_cap - src_offset) return -ZSTD_error_srcSize_wrong;
 
     ZSTD_DCtx* dctx = (ZSTD_DCtx*)(intptr_t)ptr;
 
@@ -919,8 +919,8 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDecompressCtx_decompressB
     if (0 > src_offset) return -ZSTD_error_srcSize_wrong;
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
-    if (src_offset + src_size > (*env)->GetArrayLength(env, src)) return -ZSTD_error_srcSize_wrong;
-    if (dst_offset + dst_size > (*env)->GetArrayLength(env, dst)) return -ZSTD_error_dstSize_tooSmall;
+    if (src_size > (*env)->GetArrayLength(env, src) - src_offset) return -ZSTD_error_srcSize_wrong;
+    if (dst_size > (*env)->GetArrayLength(env, dst) - dst_offset) return -ZSTD_error_dstSize_tooSmall;
 
     ZSTD_DCtx* dctx = (ZSTD_DCtx*)(intptr_t)ptr;
 

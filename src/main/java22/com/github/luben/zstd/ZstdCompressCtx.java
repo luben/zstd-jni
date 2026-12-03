@@ -883,8 +883,8 @@ public class ZstdCompressCtx extends AutoCloseBase {
         if (0 > srcOffset) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
         if (0 > srcSize) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
 
-        if (dstOffset + dstSize > dst.capacity()) return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
-        if (srcOffset + srcSize > src.capacity()) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
+        if (dstSize > dst.capacity() - dstOffset) return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
+        if (srcSize > src.capacity() - srcOffset) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
 
         ZstdBinding.resetCCtx(cctx, ZstdBinding.ZSTD_RESET_SESSION_ONLY);
         return ZstdBinding.compress2Native(cctx,
@@ -943,8 +943,8 @@ public class ZstdCompressCtx extends AutoCloseBase {
         if (0 > srcOffset) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
         if (0 > srcSize) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
 
-        if (srcOffset + srcSize > src.length) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
-        if (dstOffset + dstSize > dst.length) return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
+        if (srcSize > src.length - srcOffset) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
+        if (dstSize > dst.length - dstOffset) return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
 
         ZstdBinding.resetCCtx(cctx, ZstdBinding.ZSTD_RESET_SESSION_ONLY);
         return ZstdBinding.compress2(cctx,

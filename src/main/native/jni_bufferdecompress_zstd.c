@@ -64,8 +64,8 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdBufferDecompressingStream
     if (0 > src_offset) return -ZSTD_error_srcSize_wrong;
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
     if (0 > dst_size) return -ZSTD_error_dstSize_tooSmall;
-    if (src_offset + src_size > (*env)->GetArrayLength(env, src)) return -ZSTD_error_srcSize_wrong;
-    if (dst_offset + dst_size > (*env)->GetArrayLength(env, dst)) return -ZSTD_error_dstSize_tooSmall;
+    if (src_size > (*env)->GetArrayLength(env, src) - src_offset) return -ZSTD_error_srcSize_wrong;
+    if (dst_size > (*env)->GetArrayLength(env, dst) - dst_offset) return -ZSTD_error_dstSize_tooSmall;
 
     size_t size = -ZSTD_error_memory_allocation;
     char *dst_buf_ptr = (char*)(*env)->GetPrimitiveArrayCritical(env, dst, NULL);

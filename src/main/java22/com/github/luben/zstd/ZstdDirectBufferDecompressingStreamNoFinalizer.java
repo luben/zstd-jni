@@ -78,10 +78,10 @@ public class ZstdDirectBufferDecompressingStreamNoFinalizer extends BaseZstdBuff
          * jni_bufferdecompress_zstd.c does. The difference predates this port and is
          * kept rather than reconciled. Its GetDirectBufferAddress NULL checks have no
          * analogue - they guarded against a non-direct buffer, which read() rules out. */
-        if (dstOffset + dstSize > dst.capacity()) {
+        if (dstSize > dst.capacity() - dstOffset) {
             return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
         }
-        if (srcOffset + srcSize > src.capacity()) {
+        if (srcSize > src.capacity() - srcOffset) {
             return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
         }
 
