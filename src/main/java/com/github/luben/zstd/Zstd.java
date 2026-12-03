@@ -1085,14 +1085,15 @@ public class Zstd {
      * @return DictId or 0 if not available
      */
     public static long getDictIdFromDictDirect(@NotNull ByteBuffer dict) {
-	int length = dict.limit() - dict.position();
+        int pos = dict.position();
+        int length = dict.limit() - pos;
         if (!dict.isDirect()) {
             throw new IllegalArgumentException("dict must be a direct buffer");
         }
         if (length < 0) {
             throw new IllegalArgumentException("dict cannot be empty.");
         }
-	return getDictIdFromDictDirect(dict, dict.position(), length);
+        return getDictIdFromDictDirect(dict, pos, length);
     }
 
     /* Stub methods for backward comatibility

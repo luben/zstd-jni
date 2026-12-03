@@ -28,7 +28,7 @@ public class ZstdDictDecompress extends SharedDictBase {
      * Get the byte buffer that backs this dict, if any, or null if not backed by a byte buffer.
      */
     public @Nullable ByteBuffer getByReferenceBuffer() {
-	return sharedDict;
+        return sharedDict;
     }
 
     /**
@@ -91,7 +91,7 @@ public class ZstdDictDecompress extends SharedDictBase {
      * @param dict   Direct ByteBuffer containing dictionary using position and limit to define range in buffer.
      */
     public ZstdDictDecompress(@NotNull ByteBuffer dict) {
-	this(dict, false);
+        this(dict, false);
     }
 
     /**
@@ -102,7 +102,7 @@ public class ZstdDictDecompress extends SharedDictBase {
      * @param byReference tell the native part to use the byte buffer directly and not copy the data when true.
      */
     public ZstdDictDecompress(@NotNull ByteBuffer dict, boolean byReference) {
-	this(dict, byReference, ZstdDictContentType.AUTO);
+        this(dict, byReference, ZstdDictContentType.AUTO);
     }
 
     /**
@@ -115,22 +115,22 @@ public class ZstdDictDecompress extends SharedDictBase {
      */
     public ZstdDictDecompress(@NotNull ByteBuffer dict, boolean byReference, @NotNull ZstdDictContentType type) {
         java.util.Objects.requireNonNull(type, "type");
-
-	int length = dict.limit() - dict.position();
+        int pos = dict.position();
+        int length = dict.limit() - pos;
         if (!dict.isDirect()) {
             throw new IllegalArgumentException("dict must be a direct buffer");
         }
         if (length < 0) {
             throw new IllegalArgumentException("dict cannot be empty.");
         }
-	initDirect(dict, dict.position(), length, byReference ? 1 : 0, type.value());
+        initDirect(dict, pos, length, byReference ? 1 : 0, type.value());
 
         if (nativePtr == 0L) {
            throw new IllegalStateException("ZSTD_createDDict failed");
         }
-	if (byReference) {
-	    sharedDict = dict; // ensures the dict is not garbage collected while this object remains
-	}
+        if (byReference) {
+            sharedDict = dict; // ensures the dict is not garbage collected while this object remains
+        }
         // Ensures that even if ZstdDictDecompress is created and published through a race, no thread could observe
         // nativePtr == 0.
         storeFence();
