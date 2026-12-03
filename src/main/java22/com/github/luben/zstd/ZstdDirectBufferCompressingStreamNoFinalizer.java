@@ -178,7 +178,7 @@ public class ZstdDirectBufferCompressingStreamNoFinalizer implements Closeable, 
         return result;
     }
 
-    public @NotNull ZstdDirectBufferCompressingStreamNoFinalizer setDict(byte @NotNull [] dict) {
+    public synchronized @NotNull ZstdDirectBufferCompressingStreamNoFinalizer setDict(byte @NotNull [] dict) {
         if (initialized) {
             throw new IllegalStateException("Change of parameter on initialized stream");
         }
@@ -187,7 +187,7 @@ public class ZstdDirectBufferCompressingStreamNoFinalizer implements Closeable, 
         return this;
     }
 
-    public @NotNull ZstdDirectBufferCompressingStreamNoFinalizer setDict(@NotNull ZstdDictCompress dict) {
+    public synchronized @NotNull ZstdDirectBufferCompressingStreamNoFinalizer setDict(@NotNull ZstdDictCompress dict) {
         if (initialized) {
             throw new IllegalStateException("Change of parameter on initialized stream");
         }
