@@ -110,15 +110,18 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      * @param dict the dictionary
      */
     @NotNull
-    public ZstdDecompressCtx loadDict(@Nullable ZstdDictDecompress dict) {
+    public synchronized ZstdDecompressCtx loadDict(@Nullable ZstdDictDecompress dict) {
         ensureOpen();
         acquireSharedLock();
-        if (dict != null) {
-            dict.acquireSharedLock();
-        }
         try {
+            if (dict != null) {
+                dict.acquireSharedLock();
+            }
             long result = loadDDictFast0(dict);
             if (Zstd.isError(result)) {
+                if (dict != null) {
+                    dict.releaseSharedLock();
+                }
                 throw new ZstdException(result);
             }
             if (decompression_dict != null) {
@@ -163,7 +166,7 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      * @param type how to interpret the content of the dictionary
      */
     @NotNull
-    public ZstdDecompressCtx loadDict(byte @Nullable [] dict, @NotNull ZstdDictContentType type) {
+    public synchronized ZstdDecompressCtx loadDict(byte @Nullable [] dict, @NotNull ZstdDictContentType type) {
         java.util.Objects.requireNonNull(type, "type");
         ensureOpen();
         acquireSharedLock();
@@ -197,7 +200,7 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      * Clear all state and parameters from the decompression context. This leaves the object in a
      * state identical to a newly created decompression context.
      */
-    public void reset() {
+    public synchronized void reset() {
         ensureOpen();
         acquireSharedLock();
         try {

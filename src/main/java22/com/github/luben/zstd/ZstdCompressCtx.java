@@ -460,15 +460,18 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param dict the dictionary
      */
     @NotNull
-    public ZstdCompressCtx loadDict(@Nullable ZstdDictCompress dict) {
+    public synchronized ZstdCompressCtx loadDict(@Nullable ZstdDictCompress dict) {
         ensureOpen();
         acquireSharedLock();
-        if (dict != null) {
-            dict.acquireSharedLock();
-        }
         try {
+            if (dict != null) {
+                dict.acquireSharedLock();
+            }
             long result = loadCDictFast0(dict);
             if (Zstd.isError(result)) {
+                if (dict != null) {
+                    dict.releaseSharedLock();
+                }
                 throw new ZstdException(result);
             }
             if (compression_dict != null) {
@@ -516,7 +519,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param type how to interpret the content of the dictionary
      */
     @NotNull
-    public ZstdCompressCtx loadDict(byte @Nullable [] dict, @NotNull ZstdDictContentType type) {
+    public synchronized ZstdCompressCtx loadDict(byte @Nullable [] dict, @NotNull ZstdDictContentType type) {
         java.util.Objects.requireNonNull(type, "type");
         ensureOpen();
         acquireSharedLock();
@@ -571,7 +574,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * Clear all state and parameters from the compression context. This leaves the object in a
      * state identical to a newly created compression context.
      */
-    public void reset() {
+    public synchronized void reset() {
         ensureOpen();
         acquireSharedLock();
         try {
