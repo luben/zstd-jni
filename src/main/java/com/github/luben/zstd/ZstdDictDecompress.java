@@ -120,7 +120,7 @@ public class ZstdDictDecompress extends SharedDictBase {
         if (!dict.isDirect()) {
             throw new IllegalArgumentException("dict must be a direct buffer");
         }
-        if (length < 0) {
+        if (length <= 0) {
             throw new IllegalArgumentException("dict cannot be empty.");
         }
         initDirect(dict, pos, length, byReference ? 1 : 0, type.value());

@@ -28,9 +28,14 @@ public class ZstdDictCompress extends SharedDictBase {
                 .address();
     }
 
-    private void initDirect(@NotNull ByteBuffer dict, int dict_size, int level, int byReference, int dictContentType) {
+    private void initDirect(@NotNull ByteBuffer dict, int level, int byReference, int dictContentType) {
         // ofBuffer already covers [position, limit), the range supplied by the constructor.
         MemorySegment segment = MemorySegment.ofBuffer(dict);
+        ByteBuffer buf = segment.asByteBuffer();
+        int dict_size = buf.remaining();
+        if (dict_size < 0) {
+            throw new IllegalArgumentException("dict cannot be empty.");
+        }
         nativePtr = (byReference == 0
                 ? ZstdBinding.createCDict(segment, dict_size, level, dictContentType)
                 : ZstdBinding.createCDictByReference(segment, dict_size, level, dictContentType)).address();
@@ -44,7 +49,7 @@ public class ZstdDictCompress extends SharedDictBase {
      * Get the byte buffer that backs this dict, if any, or null if not backed by a byte buffer.
      */
     public @Nullable ByteBuffer getByReferenceBuffer() {
-	return sharedDict;
+        return sharedDict;
     }
 
     /**
@@ -119,7 +124,7 @@ public class ZstdDictCompress extends SharedDictBase {
      * @param level  compression level
      */
     public ZstdDictCompress(@NotNull ByteBuffer dict, int level) {
-	this(dict, level, false);
+        this(dict, level, false);
     }
 
     /**
@@ -131,7 +136,7 @@ public class ZstdDictCompress extends SharedDictBase {
      * @param byReference tell the native part to use the byte buffer directly and not copy the data when true.
      */
     public ZstdDictCompress(@NotNull ByteBuffer dict, int level, boolean byReference) {
-	this(dict, level, byReference, ZstdDictContentType.AUTO);
+        this(dict, level, byReference, ZstdDictContentType.AUTO);
     }
 
     /**
@@ -149,22 +154,18 @@ public class ZstdDictCompress extends SharedDictBase {
     public ZstdDictCompress(@NotNull ByteBuffer dict, int level, boolean byReference,
                             @NotNull ZstdDictContentType type) {
         java.util.Objects.requireNonNull(type, "type");
-	this.level = level;
-	int length = dict.limit() - dict.position();
+        this.level = level;
         if (!dict.isDirect()) {
             throw new IllegalArgumentException("dict must be a direct buffer");
         }
-        if (length < 0) {
-            throw new IllegalArgumentException("dict cannot be empty.");
-        }
-	initDirect(dict, length, level, byReference ? 1 : 0, type.value());
+        initDirect(dict, level, byReference ? 1 : 0, type.value());
 
         if (nativePtr == 0L) {
            throw new IllegalStateException("ZSTD_createCDict failed");
         }
-	if (byReference) {
-	    sharedDict = dict; // ensures the dict is not garbage collected while this object remains.
-	}
+        if (byReference) {
+            sharedDict = dict; // ensures the dict is not garbage collected while this object remains.
+        }
         // Ensures that even if ZstdDictCompress is created and published through a race, no thread could observe
         // nativePtr == 0.
         storeFence();
