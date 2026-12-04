@@ -47,6 +47,8 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
     private final @NotNull BufferPool bufferPool;
     private final @NotNull ByteBuffer srcByteBuffer;
     private final byte @NotNull [] src;
+    private final int srcOffset;
+    private final int srcCapacity;
     /* libzstd takes `src` as a plain pointer, and a downcall can only pass a byte[]
      * as one by wrapping it in a MemorySegment. The wrapper is an allocation (see
      * segmentOf below), but `src` never changes, so it is built once in the
@@ -126,7 +128,9 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
         this.bufferPool = bufferPool;
         this.srcByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedDInSize());
         this.src = srcByteBuffer.array();
-        this.srcSegment = MemorySegment.ofArray(src);
+        this.srcOffset = srcByteBuffer.arrayOffset();
+        this.srcCapacity = srcByteBuffer.capacity();
+        this.srcSegment = MemorySegment.ofBuffer(srcByteBuffer);
         // memory barrier
         synchronized(this) {
             this.dstream = ZstdBinding.createDStream();
@@ -262,12 +266,12 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
             // we will read only if data from the upstream is available OR
             // we have not yet produced any output
             if (needRead && (in.available() > 0 || dstPosition == offset)) {
-                srcSize = in.read(src, 0, src.length);
+                srcSize = in.read(src, srcOffset, srcCapacity);
                 // The count is handed to native code as the source length: a wrapped stream
                 // that breaks the InputStream contract must not widen it past the buffer.
-                if (srcSize > src.length) {
+                if (srcSize > srcCapacity) {
                     throw new IOException("Underlying stream returned " + srcSize
-                            + " bytes, more than the " + src.length + " requested");
+                            + " bytes, more than the " + srcCapacity + " requested");
                 }
                 srcPos.set(0);
                 if (srcSize < 0) {

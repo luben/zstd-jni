@@ -29,6 +29,8 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
     private final @NotNull BufferPool bufferPool;
     private final @NotNull ByteBuffer dstByteBuffer;
     private final byte @NotNull [] dst;
+    private final int dstOffset;
+    private final int dstCapacity;
     private boolean isClosed = false;
     private boolean closeFrameOnFlush = false;
     private boolean frameClosed = true;
@@ -41,9 +43,9 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
     private static native long createCStream();
     private static native long  freeCStream(long ctx);
     private native long resetCStream(long ctx);
-    private native long compressStream(long ctx, byte @NotNull [] dst, int dst_size, byte @NotNull [] src, int src_size);
-    private native long flushStream(long ctx, byte @NotNull [] dst, int dst_size);
-    private native long endStream(long ctx, byte @NotNull [] dst, int dst_size);
+    private native long compressStream(long ctx, byte @NotNull [] dst, int dst_offset, int dst_size, byte @NotNull [] src, int src_size);
+    private native long flushStream(long ctx, byte @NotNull [] dst, int dst_offset, int dst_size);
+    private native long endStream(long ctx, byte @NotNull [] dst, int dst_offset, int dst_size);
 
 
     /**
@@ -86,6 +88,8 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
         this.bufferPool = bufferPool;
         this.dstByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedCOutSize());
         this.dst = dstByteBuffer.array();
+        this.dstOffset = dstByteBuffer.arrayOffset();
+        this.dstCapacity = dstByteBuffer.capacity();
     }
 
     /**
@@ -415,12 +419,12 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
         int srcSize = offset + len;
         srcPos = offset;
         while (srcPos < srcSize && !isClosed) {
-            long size = compressStream(stream, dst, dst.length, src, srcSize);
+            long size = compressStream(stream, dst, dstOffset, dstCapacity, src, srcSize);
             if (Zstd.isError(size)) {
                 throw new ZstdIOException(size);
             }
             if (dstPos > 0) {
-                out.write(dst, 0, (int) dstPos);
+                out.write(dst, dstOffset, (int) dstPos);
             }
         }
     }
@@ -443,22 +447,22 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
                 // compress the remaining output and close the frame
                 long size;
                 do {
-                    size = endStream(stream, dst, dst.length);
+                    size = endStream(stream, dst, dstOffset, dstCapacity);
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos);
+                    out.write(dst, dstOffset, (int) dstPos);
                 } while (size > 0 && !isClosed);
                 frameClosed = true;
             } else {
                 // compress the remaining input
                 long size;
                 do {
-                    size = flushStream(stream, dst, dst.length);
+                    size = flushStream(stream, dst, dstOffset, dstCapacity);
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos);
+                    out.write(dst, dstOffset, (int) dstPos);
                 } while (size > 0 && !isClosed);
             }
             out.flush();
@@ -494,11 +498,11 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
             // compress the remaining input and close the frame
             if (!frameClosed) {
                 do {
-                    size = endStream(stream, dst, dst.length);
+                    size = endStream(stream, dst, dstOffset, dstCapacity);
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos);
+                    out.write(dst, dstOffset, (int) dstPos);
                 } while (size > 0 && !isClosed);
             }
             if (closeParentStream) {

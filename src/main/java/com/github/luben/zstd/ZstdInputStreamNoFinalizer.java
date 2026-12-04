@@ -35,6 +35,8 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
     private final @NotNull BufferPool bufferPool;
     private final @NotNull ByteBuffer srcByteBuffer;
     private final byte @NotNull [] src;
+    private final int srcOffset;
+    private final int srcCapacity;
 
     private boolean isContinuous = false;
     private boolean frameFinished = true;
@@ -55,7 +57,7 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
     private static native long  freeDStream(long stream);
     private native int  initDStream(long stream);
     private static native long  resetDStream(long stream);
-    private native long  decompressStream(long stream, byte @NotNull [] dst, int dst_size, byte @NotNull [] src, int src_size);
+    private native long  decompressStream(long stream, byte @NotNull [] dst, int dst_size, byte @NotNull [] src, int src_offset, int src_size);
 
     /**
      * create a new decompressing InputStream
@@ -75,6 +77,8 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
         this.bufferPool = bufferPool;
         this.srcByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedDInSize());
         this.src = srcByteBuffer.array();
+        this.srcOffset = srcByteBuffer.arrayOffset();
+        this.srcCapacity = srcByteBuffer.capacity();
         // memory barrier
         synchronized(this) {
             this.stream = createDStream();
@@ -203,12 +207,12 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
             // we will read only if data from the upstream is available OR
             // we have not yet produced any output
             if (needRead && (in.available() > 0 || dstPos == offset)) {
-                srcSize = in.read(src, 0, src.length);
+                srcSize = in.read(src, srcOffset, srcCapacity);
                 // The count is handed to native code as the source length: a wrapped stream
                 // that breaks the InputStream contract must not widen it past the buffer.
-                if (srcSize > src.length) {
+                if (srcSize > srcCapacity) {
                     throw new IOException("Underlying stream returned " + srcSize
-                            + " bytes, more than the " + src.length + " requested");
+                            + " bytes, more than the " + srcCapacity + " requested");
                 }
                 srcPos = 0;
                 if (srcSize < 0) {
@@ -241,7 +245,7 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
             }
 
             lastDstPos = dstPos;
-            long size = decompressStream(stream, dst, dstSize, src, (int) srcSize);
+            long size = decompressStream(stream, dst, dstSize, src, srcOffset, (int) srcSize);
 
             if (Zstd.isError(size)) {
                 throw new ZstdIOException(size);
