@@ -1836,9 +1836,9 @@ public class Zstd {
         if (buffer == null) {
             throw new ZstdIOException(Zstd.errMemoryAllocation(), "Cannot get ByteBuffer of size " + size + " from the BufferPool");
         }
-        if (!buffer.hasArray() || buffer.arrayOffset() != 0) {
+        if (!buffer.hasArray()) {
             bufferPool.release(buffer);
-            throw new IllegalArgumentException("provided ByteBuffer lacks array or has non-zero arrayOffset");
+            throw new IllegalArgumentException("provided ByteBuffer lacks array");
         }
         return buffer;
     }

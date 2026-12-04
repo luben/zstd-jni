@@ -54,19 +54,19 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdOutputStreamNoFinalizer_r
 /*
  * Class:     com_github_luben_zstd_ZstdOutputStreamNoFinalizer
  * Method:    compressStream
- * Signature: (J[BI[BI)I
+ * Signature: (J[BII[BI)I
  */
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdOutputStreamNoFinalizer_compressStream
-  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_size, jbyteArray src, jint src_size) {
+  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_offset, jint dst_size, jbyteArray src, jint src_size) {
 
     size_t size = -ZSTD_error_memory_allocation;
 
     size_t src_pos = (size_t) (*env)->GetLongField(env, obj, src_pos_id);
 
-    void *dst_buff = (*env)->GetPrimitiveArrayCritical(env, dst, NULL);
-    ZSTD_outBuffer output = { dst_buff, dst_size, 0 };
+    char *dst_buff = (char*)(*env)->GetPrimitiveArrayCritical(env, dst, NULL);
+    ZSTD_outBuffer output = { dst_buff + dst_offset, dst_size, 0 };
     if (dst_buff == NULL) goto E1;
-    void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
+    char *src_buff = (char*)(*env)->GetPrimitiveArrayCritical(env, src, NULL);
     ZSTD_inBuffer input = { src_buff, src_size, src_pos };
     if (src_buff == NULL) goto E2;
 
@@ -85,15 +85,15 @@ E1:
 /*
  * Class:     com_github_luben_zstd_ZstdOutputStreamNoFinalizer
  * Method:    endStream
- * Signature: (J[BI)I
+ * Signature: (J[BII)I
  */
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdOutputStreamNoFinalizer_endStream
-  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_size) {
+  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_offset, jint dst_size) {
 
     size_t size = -ZSTD_error_memory_allocation;
-    void *dst_buff = (*env)->GetPrimitiveArrayCritical(env, dst, NULL);
+    char *dst_buff = (char*)(*env)->GetPrimitiveArrayCritical(env, dst, NULL);
     if (dst_buff != NULL) {
-        ZSTD_outBuffer output = { dst_buff, dst_size, 0 };
+        ZSTD_outBuffer output = { dst_buff + dst_offset, dst_size, 0 };
         ZSTD_inBuffer input = {NULL, 0, 0};
         size = ZSTD_compressStream2((ZSTD_CStream *)(intptr_t) stream, &output, &input, ZSTD_e_end);
         (*env)->ReleasePrimitiveArrayCritical(env, dst, dst_buff, 0);
@@ -105,15 +105,15 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdOutputStreamNoFinalizer_e
 /*
  * Class:     com_github_luben_zstd_ZstdOutputStreamNoFinalizer
  * Method:    flushStream
- * Signature: (J[BI)I
+ * Signature: (J[BII)I
  */
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdOutputStreamNoFinalizer_flushStream
-  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_size) {
+  (JNIEnv *env, jclass obj, jlong stream, jbyteArray dst, jint dst_offset, jint dst_size) {
 
     size_t size = -ZSTD_error_memory_allocation;
-    void *dst_buff = (*env)->GetPrimitiveArrayCritical(env, dst, NULL);
+    char *dst_buff = (char*)(*env)->GetPrimitiveArrayCritical(env, dst, NULL);
     if (dst_buff != NULL) {
-        ZSTD_outBuffer output = { dst_buff, dst_size, 0 };
+        ZSTD_outBuffer output = { dst_buff + dst_offset, dst_size, 0 };
         ZSTD_inBuffer input = {NULL, 0, 0};
         size = ZSTD_compressStream2((ZSTD_CStream *)(intptr_t) stream, &output, &input, ZSTD_e_flush);
         (*env)->ReleasePrimitiveArrayCritical(env, dst, dst_buff, 0);

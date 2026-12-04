@@ -29,6 +29,8 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
     private final @NotNull BufferPool bufferPool;
     private final @NotNull ByteBuffer dstByteBuffer;
     private final byte @NotNull [] dst;
+    private final int dstOffset;
+    private final int dstCapacity;
     private boolean isClosed = false;
     private boolean closeFrameOnFlush = false;
     private boolean frameClosed = true;
@@ -66,15 +68,14 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
         return ZstdBinding.resetCCtx(cstream, ZstdBinding.ZSTD_RESET_SESSION_ONLY);
     }
 
-    /* The output always starts at 0 and spans the whole `dst` array, as it does
-     * on every call in the JNI build. On return dstPos is how many bytes libzstd
-     * produced and srcPos how far it got through the input. */
+    /* The compressor will try to fill the dstSegment. On return dstPos is how many
+     * bytes libzstd produced and srcPos how far it got through the input. */
     private long compressStream2(@NotNull MemorySegment src, long srcSize, long srcPosition, int endOp) {
         dstPos.set(0);
         srcPos.set(srcPosition);
         return ZstdBinding.compressStream2(
                 cstream,
-                dstSegment, dst.length, dstPos.segment,
+                dstSegment, dstCapacity, dstPos.segment,
                 src, srcSize, srcPos.segment,
                 endOp);
     }
@@ -139,7 +140,9 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
         this.bufferPool = bufferPool;
         this.dstByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedCOutSize());
         this.dst = dstByteBuffer.array();
-        this.dstSegment = MemorySegment.ofArray(dst);
+        this.dstOffset = dstByteBuffer.arrayOffset();
+        this.dstCapacity = dstByteBuffer.capacity();
+        this.dstSegment = MemorySegment.ofBuffer(dstByteBuffer);
     }
 
     /**
@@ -479,7 +482,7 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
             srcPosition = srcPos.get();
             long dstPosition = dstPos.get();
             if (dstPosition > 0) {
-                out.write(dst, 0, (int) dstPosition);
+                out.write(dst, dstOffset, (int) dstPosition);
             }
         }
     }
@@ -506,7 +509,7 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos.get());
+                    out.write(dst, dstOffset, (int) dstPos.get());
                 } while (size > 0 && !isClosed);
                 frameClosed = true;
             } else {
@@ -517,7 +520,7 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos.get());
+                    out.write(dst, dstOffset, (int) dstPos.get());
                 } while (size > 0 && !isClosed);
             }
             out.flush();
@@ -557,7 +560,7 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
                     if (Zstd.isError(size)) {
                         throw new ZstdIOException(size);
                     }
-                    out.write(dst, 0, (int) dstPos.get());
+                    out.write(dst, dstOffset, (int) dstPos.get());
                 } while (size > 0 && !isClosed);
             }
             if (closeParentStream) {
