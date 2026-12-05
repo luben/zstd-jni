@@ -26,13 +26,13 @@ public class ZstdDictDecompress extends SharedDictBase {
     }
 
     private void initDirect(@NotNull ByteBuffer dict, int byReference, int dictContentType) {
-        // ofBuffer already covers [position, limit), the range supplied by the constructor.
-        MemorySegment segment = MemorySegment.ofBuffer(dict);
-        ByteBuffer buf = segment.asByteBuffer();
+        ByteBuffer = dict.duplicate();
         int dict_size = buf.remaining();
         if (dict_size <= 0){
             throw new IllegalArgumentException("dict cannot be empty.");
         }
+        // ofBuffer already covers [position, limit), the range supplied by the constructor.
+        MemorySegment segment = MemorySegment.ofBuffer(buf);
         nativePtr = (byReference == 0
                 ? ZstdBinding.createDDict(segment, dict_size, dictContentType)
                 : ZstdBinding.createDDictByReference(segment, dict_size, dictContentType)).address();
