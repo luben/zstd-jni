@@ -344,7 +344,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param producer the user-defined {@link SequenceProducer} to register.
      */
     @NotNull
-    public ZstdCompressCtx registerSequenceProducer(@Nullable SequenceProducer producer) {
+    public synchronized ZstdCompressCtx registerSequenceProducer(@Nullable SequenceProducer producer) {
         ensureOpen();
         acquireSharedLock();
         try {
@@ -376,7 +376,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      *                     sequence producer returns an error code, default: false
      */
     @NotNull
-    public ZstdCompressCtx setSequenceProducerFallback(boolean fallbackFlag) {
+    public synchronized ZstdCompressCtx setSequenceProducerFallback(boolean fallbackFlag) {
         ensureOpen();
         acquireSharedLock();
         try {
@@ -396,7 +396,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param searchRepcodes whether to search for repcodes
      */
     @NotNull
-    public ZstdCompressCtx setSearchForExternalRepcodes(@NotNull Zstd.ParamSwitch searchRepcodes) {
+    public synchronized ZstdCompressCtx setSearchForExternalRepcodes(@NotNull Zstd.ParamSwitch searchRepcodes) {
         ensureOpen();
         acquireSharedLock();
         try {
@@ -416,7 +416,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param validateSequences whether to enable sequence validation
      */
     @NotNull
-    public ZstdCompressCtx setValidateSequences(@NotNull Zstd.ParamSwitch validateSequences) {
+    public synchronized ZstdCompressCtx setValidateSequences(@NotNull Zstd.ParamSwitch validateSequences) {
         ensureOpen();
         acquireSharedLock();
         try {
@@ -631,7 +631,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @return true if all state has been flushed from internal buffers
      * @throws IllegalArgumentException if either buffer is unsupported or the destination is read-only
      */
-    public boolean compressByteBufferStream(@NotNull ByteBuffer dst, @NotNull ByteBuffer src, @NotNull EndDirective endOp) {
+    public synchronized boolean compressByteBufferStream(@NotNull ByteBuffer dst, @NotNull ByteBuffer src, @NotNull EndDirective endOp) {
         ensureOpen();
         if (dst.isReadOnly()) {
             throw new IllegalArgumentException("dst must be writable");
@@ -676,7 +676,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param endOp directive for handling the end of the stream
      * @return true if all state has been flushed from internal buffers
      */
-    public boolean compressDirectByteBufferStream(@NotNull ByteBuffer dst, @NotNull ByteBuffer src, @NotNull EndDirective endOp) {
+    public synchronized boolean compressDirectByteBufferStream(@NotNull ByteBuffer dst, @NotNull ByteBuffer src, @NotNull EndDirective endOp) {
         ensureOpen();
         acquireSharedLock();
         try {
@@ -847,7 +847,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param srcSize the length of 'srcBuff' (after 'srcOffset')
      * @return  the number of bytes written into buffer 'dstBuff'.
      */
-    public int compressDirectByteBuffer(@NotNull ByteBuffer dstBuff, int dstOffset, int dstSize, @NotNull ByteBuffer srcBuff, int srcOffset, int srcSize) {
+    public synchronized int compressDirectByteBuffer(@NotNull ByteBuffer dstBuff, int dstOffset, int dstSize, @NotNull ByteBuffer srcBuff, int srcOffset, int srcSize) {
         ensureOpen();
         if (!srcBuff.isDirect()) {
             throw new IllegalArgumentException("srcBuff must be a direct buffer");
@@ -910,7 +910,7 @@ public class ZstdCompressCtx extends AutoCloseBase {
      * @param srcSize the length of 'srcBuff' (after 'srcOffset')
      * @return  the number of bytes written into buffer 'dstBuff'.
      */
-    public int compressByteArray(byte @NotNull [] dstBuff, int dstOffset, int dstSize, byte @NotNull [] srcBuff, int srcOffset, int srcSize) {
+    public synchronized int compressByteArray(byte @NotNull [] dstBuff, int dstOffset, int dstSize, byte @NotNull [] srcBuff, int srcOffset, int srcSize) {
         Objects.checkFromIndexSize(srcOffset, srcSize, srcBuff.length);
         Objects.checkFromIndexSize(dstOffset, dstSize, dstBuff.length);
 
