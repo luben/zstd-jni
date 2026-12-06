@@ -5,11 +5,12 @@ import com.github.luben.zstd.util.Native;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.Closeable;
 import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
-public class ZstdDecompressCtx extends AutoCloseBase {
+public class ZstdDecompressCtx implements Closeable {
 
     static {
         Native.load();
@@ -52,10 +53,10 @@ public class ZstdDecompressCtx extends AutoCloseBase {
         if (0 == nativePtr) {
             throw new IllegalStateException("ZSTD_createDeCompressCtx failed");
         }
-        storeFence();
     }
 
-    void doClose() {
+    @Override
+    public synchronized void close() {
         if (nativePtr != 0) {
             ZstdBinding.freeDCtx(dctx);
             dctx = MemorySegment.NULL;
@@ -72,11 +73,9 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      * @param magiclessFlag A 32-bits checksum of content is written at end of frame, default: false
      */
     @NotNull
-    public ZstdDecompressCtx setMagicless(boolean magiclessFlag) {
+    public synchronized ZstdDecompressCtx setMagicless(boolean magiclessFlag) {
         ensureOpen();
-        acquireSharedLock();
         Zstd.setDecompressionMagicless(nativePtr, magiclessFlag);
-        releaseSharedLock();
         return this;
     }
 
@@ -90,16 +89,11 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      *                     default: 27 (ZSTD_WINDOWLOG_LIMIT_DEFAULT)
      */
     @NotNull
-    public ZstdDecompressCtx setLongMax(int windowLogMax) {
+    public synchronized ZstdDecompressCtx setLongMax(int windowLogMax) {
         ensureOpen();
-        acquireSharedLock();
-        try {
-            long result = Zstd.setDecompressionLongMax(nativePtr, windowLogMax);
-            if (Zstd.isError(result)) {
-                throw new ZstdException(result);
-            }
-        } finally {
-            releaseSharedLock();
+        long result = Zstd.setDecompressionLongMax(nativePtr, windowLogMax);
+        if (Zstd.isError(result)) {
+            throw new ZstdException(result);
         }
         return this;
     }
@@ -112,26 +106,21 @@ public class ZstdDecompressCtx extends AutoCloseBase {
     @NotNull
     public synchronized ZstdDecompressCtx loadDict(@Nullable ZstdDictDecompress dict) {
         ensureOpen();
-        acquireSharedLock();
-        try {
-            if (dict != null) {
-                dict.acquireSharedLock();
-            }
-            long result = loadDDictFast0(dict);
-            if (Zstd.isError(result)) {
-                if (dict != null) {
-                    dict.releaseSharedLock();
-                }
-                throw new ZstdException(result);
-            }
-            if (decompression_dict != null) {
-                decompression_dict.releaseSharedLock();
-            }
-            // keep a reference to the dictionary so it's not garbage collected
-            decompression_dict = dict;
-        } finally {
-            releaseSharedLock();
+        if (dict != null) {
+            dict.acquireSharedLock();
         }
+        long result = loadDDictFast0(dict);
+        if (Zstd.isError(result)) {
+            if (dict != null) {
+                dict.releaseSharedLock();
+            }
+            throw new ZstdException(result);
+        }
+        if (decompression_dict != null) {
+            decompression_dict.releaseSharedLock();
+        }
+        // keep a reference to the dictionary so it's not garbage collected
+        decompression_dict = dict;
         return this;
     }
 
@@ -169,18 +158,13 @@ public class ZstdDecompressCtx extends AutoCloseBase {
     public synchronized ZstdDecompressCtx loadDict(byte @Nullable [] dict, @NotNull ZstdDictContentType type) {
         java.util.Objects.requireNonNull(type, "type");
         ensureOpen();
-        acquireSharedLock();
-        try {
-            long result = loadDDict0(dict, type.value());
-            if (Zstd.isError(result)) {
-                throw new ZstdException(result);
-            }
-            if (decompression_dict != null) {
-                decompression_dict.releaseSharedLock();
-                decompression_dict = null;
-            }
-        } finally {
-            releaseSharedLock();
+        long result = loadDDict0(dict, type.value());
+        if (Zstd.isError(result)) {
+            throw new ZstdException(result);
+        }
+        if (decompression_dict != null) {
+            decompression_dict.releaseSharedLock();
+            decompression_dict = null;
         }
         return this;
     }
@@ -202,20 +186,14 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      */
     public synchronized void reset() {
         ensureOpen();
-        acquireSharedLock();
-        try {
-            long result = ZstdBinding.resetDCtx(dctx, ZstdBinding.ZSTD_RESET_SESSION_AND_PARAMETERS);
-            if (Zstd.isError(result)) {
-                throw new ZstdException(result);
-            }
-            if (decompression_dict != null) {
-                decompression_dict.releaseSharedLock();
-                decompression_dict = null;
-            }
-        } finally {
-            releaseSharedLock();
+        long result = ZstdBinding.resetDCtx(dctx, ZstdBinding.ZSTD_RESET_SESSION_AND_PARAMETERS);
+        if (Zstd.isError(result)) {
+            throw new ZstdException(result);
         }
-
+        if (decompression_dict != null) {
+            decompression_dict.releaseSharedLock();
+            decompression_dict = null;
+        }
     }
 
     private void ensureOpen() {
@@ -246,28 +224,23 @@ public class ZstdDecompressCtx extends AutoCloseBase {
             throw new IllegalArgumentException("src must be a direct or array-backed buffer");
         }
 
-        acquireSharedLock();
-        try {
-            final long result;
-            if (dst.isDirect()) {
-                if (src.isDirect()) {
-                    result = decompressDirectByteBufferStream0(dst, dst.position(), dst.limit(), src,
-                            src.position(), src.limit());
-                } else {
-                    result = decompressByteArrayToDirectByteBufferStream0(dst, dst.position(), dst.limit(),
-                            src.array(), src.arrayOffset(), src.position(), src.limit());
-                }
-            } else if (src.isDirect()) {
-                result = decompressDirectByteBufferToByteArrayStream0(dst.array(), dst.arrayOffset(),
-                        dst.position(), dst.limit(), src, src.position(), src.limit());
+        final long result;
+        if (dst.isDirect()) {
+            if (src.isDirect()) {
+                result = decompressDirectByteBufferStream0(dst, dst.position(), dst.limit(), src,
+                        src.position(), src.limit());
             } else {
-                result = decompressByteArrayStream0(dst.array(), dst.arrayOffset(), dst.position(), dst.limit(),
+                result = decompressByteArrayToDirectByteBufferStream0(dst, dst.position(), dst.limit(),
                         src.array(), src.arrayOffset(), src.position(), src.limit());
             }
-            return updateStreamPositions(result, dst, src);
-        } finally {
-            releaseSharedLock();
+        } else if (src.isDirect()) {
+            result = decompressDirectByteBufferToByteArrayStream0(dst.array(), dst.arrayOffset(),
+                    dst.position(), dst.limit(), src, src.position(), src.limit());
+        } else {
+            result = decompressByteArrayStream0(dst.array(), dst.arrayOffset(), dst.position(), dst.limit(),
+                    src.array(), src.arrayOffset(), src.position(), src.limit());
         }
+        return updateStreamPositions(result, dst, src);
     }
 
     /**
@@ -280,13 +253,8 @@ public class ZstdDecompressCtx extends AutoCloseBase {
      */
     public synchronized boolean decompressDirectByteBufferStream(@NotNull ByteBuffer dst, @NotNull ByteBuffer src) {
         ensureOpen();
-        acquireSharedLock();
-        try {
-            long result = decompressDirectByteBufferStream0(dst, dst.position(), dst.limit(), src, src.position(), src.limit());
-            return updateStreamPositions(result, dst, src);
-        } finally {
-            releaseSharedLock();
-        }
+        long result = decompressDirectByteBufferStream0(dst, dst.position(), dst.limit(), src, src.position(), src.limit());
+        return updateStreamPositions(result, dst, src);
     }
 
     private boolean updateStreamPositions(long result, @NotNull ByteBuffer dst, @NotNull ByteBuffer src) {
@@ -450,20 +418,14 @@ public class ZstdDecompressCtx extends AutoCloseBase {
         Objects.checkFromIndexSize(srcOffset, srcSize, srcBuff.limit());
         Objects.checkFromIndexSize(dstOffset, dstSize, dstBuff.limit());
 
-        acquireSharedLock();
-
-        try {
-            long size = decompressDirectByteBuffer0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
-            if (Zstd.isError(size)) {
-                throw new ZstdException(size);
-            }
-            if (size > Integer.MAX_VALUE) {
-                throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
-            }
-            return (int) size;
-        } finally {
-            releaseSharedLock();
+        long size = decompressDirectByteBuffer0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
+        if (Zstd.isError(size)) {
+            throw new ZstdException(size);
         }
+        if (size > Integer.MAX_VALUE) {
+            throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
+        }
+        return (int) size;
     }
 
     /* Replaces jni_fast_zstd.c:890-913. Each segment is sliced to the requested offset
@@ -504,20 +466,14 @@ public class ZstdDecompressCtx extends AutoCloseBase {
         Objects.checkFromIndexSize(dstOffset, dstSize, dstBuff.length);
 
         ensureOpen();
-        acquireSharedLock();
-
-        try {
-            long size = decompressByteArray0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
-            if (Zstd.isError(size)) {
-                throw new ZstdException(size);
-            }
-            if (size > Integer.MAX_VALUE) {
-                throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
-            }
-            return (int) size;
-        } finally {
-            releaseSharedLock();
+        long size = decompressByteArray0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
+        if (Zstd.isError(size)) {
+            throw new ZstdException(size);
         }
+        if (size > Integer.MAX_VALUE) {
+            throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
+        }
+        return (int) size;
     }
 
     /* Replaces jni_fast_zstd.c:920-944. The critical downcall accesses both arrays
@@ -548,20 +504,14 @@ public class ZstdDecompressCtx extends AutoCloseBase {
         Objects.checkFromIndexSize(dstOffset, dstSize, dstBuff.limit());
 
         ensureOpen();
-        acquireSharedLock();
-
-        try {
-            long size = decompressByteArrayToDirectByteBuffer0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
-            if (Zstd.isError(size)) {
-                throw new ZstdException(size);
-            }
-            if (size > Integer.MAX_VALUE) {
-                throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
-            }
-            return (int) size;
-        } finally {
-            releaseSharedLock();
+        long size = decompressByteArrayToDirectByteBuffer0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
+        if (Zstd.isError(size)) {
+            throw new ZstdException(size);
         }
+        if (size > Integer.MAX_VALUE) {
+            throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
+        }
+        return (int) size;
     }
 
     /* Replaces jni_fast_zstd.c:951-978, checks in the C's order. Its bounds checks are
@@ -593,20 +543,15 @@ public class ZstdDecompressCtx extends AutoCloseBase {
         Objects.checkFromIndexSize(dstOffset, dstSize, dstBuff.length);
 
         ensureOpen();
-        acquireSharedLock();
 
-        try {
-            long size = decompressDirectByteBufferToByteArray0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
-            if (Zstd.isError(size)) {
-                throw new ZstdException(size);
-            }
-            if (size > Integer.MAX_VALUE) {
-                throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
-            }
-            return (int) size;
-        } finally {
-            releaseSharedLock();
+        long size = decompressDirectByteBufferToByteArray0(dstBuff, dstOffset, dstSize, srcBuff, srcOffset, srcSize);
+        if (Zstd.isError(size)) {
+            throw new ZstdException(size);
         }
+        if (size > Integer.MAX_VALUE) {
+            throw new ZstdException(Zstd.errGeneric(), "Output size is greater than MAX_INT");
+        }
+        return (int) size;
     }
 
     /* Replaces jni_fast_zstd.c:985-1012, checks in the C's order. JNI released dst with
