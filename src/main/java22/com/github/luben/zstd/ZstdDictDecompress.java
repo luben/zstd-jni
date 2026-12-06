@@ -26,7 +26,7 @@ public class ZstdDictDecompress extends SharedDictBase {
     }
 
     private void initDirect(@NotNull ByteBuffer dict, int byReference, int dictContentType) {
-        ByteBuffer = dict.duplicate();
+        ByteBuffer buf = dict.duplicate();
         int dict_size = buf.remaining();
         if (dict_size <= 0){
             throw new IllegalArgumentException("dict cannot be empty.");
