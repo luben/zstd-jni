@@ -140,8 +140,8 @@ public class ZstdOutputStreamNoFinalizer extends FilterOutputStream {
         this.bufferPool = bufferPool;
         this.dstByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedCOutSize());
         this.dst = dstByteBuffer.array();
-        this.dstOffset = dstByteBuffer.arrayOffset();
-        this.dstCapacity = dstByteBuffer.capacity();
+        this.dstOffset = dstByteBuffer.arrayOffset() + dstByteBuffer.position();
+        this.dstCapacity = dstByteBuffer.remaining();
         this.dstSegment = MemorySegment.ofBuffer(dstByteBuffer);
     }
 
