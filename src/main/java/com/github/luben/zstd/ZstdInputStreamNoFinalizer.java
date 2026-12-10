@@ -77,8 +77,8 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
         this.bufferPool = bufferPool;
         this.srcByteBuffer = Zstd.getArrayBackedBuffer(bufferPool, (int) recommendedDInSize());
         this.src = srcByteBuffer.array();
-        this.srcOffset = srcByteBuffer.arrayOffset();
-        this.srcCapacity = srcByteBuffer.capacity();
+        this.srcOffset = srcByteBuffer.arrayOffset() + srcByteBuffer.position();
+        this.srcCapacity = srcByteBuffer.remaining();
         // memory barrier
         synchronized(this) {
             this.stream = createDStream();
