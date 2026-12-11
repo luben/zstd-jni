@@ -58,7 +58,7 @@ public class ZstdDirectBufferDecompressingStreamNoFinalizer extends BaseZstdBuff
     }
 
     /* Kept, unlike in ZstdInputStreamNoFinalizer: this class's C really does call
-     * ZSTD_initDStream, not just cache jfieldIDs. */
+     * zstd_java_initDStream, not just cache jfieldIDs. */
     @Override
     long initDStream(long stream) {
         return ZstdBinding.initDStream(dstream);

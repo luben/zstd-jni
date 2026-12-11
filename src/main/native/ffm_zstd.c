@@ -5,7 +5,11 @@
 #define ZSTD_STATIC_LINKING_ONLY
 #endif
 #include "zstd.h"
+#ifndef ZDICT_STATIC_LINKING_ONLY
+#define ZDICT_STATIC_LINKING_ONLY
+#endif
 #include "zstd_errors.h"
+#include "zdict.h"
 
 #if defined(_WIN32)
 #  define ZSTD_JAVA_API __declspec(dllexport)
@@ -350,4 +354,180 @@ ZSTD_JAVA_API ZSTD_DDict* zstd_java_createDDict(const void* dict, size_t dictSiz
     return ZSTD_createDDict_advanced(dict, dictSize,
             byReference ? ZSTD_dlm_byRef : ZSTD_dlm_byCopy,
             (ZSTD_dictContentType_e) dictContentType, ZSTD_defaultCMem);
+}
+
+
+/* Trampolines for the libzstd/libzdict functions the FFM bindings call. Each has
+ * the signature of the function it forwards to, under the zstd_java_ prefix. */
+
+ZSTD_JAVA_API size_t zstd_java_trainFromBuffer(void* dictBuffer, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples) {
+    return ZDICT_trainFromBuffer(dictBuffer, dictBufferCapacity, samplesBuffer, samplesSizes, nbSamples);
+}
+
+ZSTD_JAVA_API size_t zstd_java_trainFromBuffer_legacy(void* dictBuffer, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples, ZDICT_legacy_params_t parameters) {
+    return ZDICT_trainFromBuffer_legacy(dictBuffer, dictBufferCapacity, samplesBuffer, samplesSizes, nbSamples, parameters);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_loadDictionary(ZSTD_CCtx* cctx, const void* dict, size_t dictSize) {
+    return ZSTD_CCtx_loadDictionary(cctx, dict, dictSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_loadDictionary_advanced(ZSTD_CCtx* cctx, const void* dict, size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod, ZSTD_dictContentType_e dictContentType) {
+    return ZSTD_CCtx_loadDictionary_advanced(cctx, dict, dictSize, dictLoadMethod, dictContentType);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_refCDict(ZSTD_CCtx* cctx, const ZSTD_CDict* cdict) {
+    return ZSTD_CCtx_refCDict(cctx, cdict);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_reset(ZSTD_CCtx* cctx, ZSTD_ResetDirective reset) {
+    return ZSTD_CCtx_reset(cctx, reset);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_setParameter(ZSTD_CCtx* cctx, ZSTD_cParameter param, int value) {
+    return ZSTD_CCtx_setParameter(cctx, param, value);
+}
+
+ZSTD_JAVA_API size_t zstd_java_CCtx_setPledgedSrcSize(ZSTD_CCtx* cctx, unsigned long long pledgedSrcSize) {
+    return ZSTD_CCtx_setPledgedSrcSize(cctx, pledgedSrcSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_compress2(ZSTD_CCtx* cctx, void* dst, size_t dstCapacity, const void* src, size_t srcSize) {
+    return ZSTD_compress2(cctx, dst, dstCapacity, src, srcSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_compressBound(size_t srcSize) {
+    return ZSTD_compressBound(srcSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_compressStream2_simpleArgs(ZSTD_CCtx* cctx, void* dst, size_t dstCapacity, size_t* dstPos, const void* src, size_t srcSize, size_t* srcPos, ZSTD_EndDirective endOp) {
+    return ZSTD_compressStream2_simpleArgs(cctx, dst, dstCapacity, dstPos, src, srcSize, srcPos, endOp);
+}
+
+ZSTD_JAVA_API ZSTD_CCtx* zstd_java_createCCtx(void) {
+    return ZSTD_createCCtx();
+}
+
+ZSTD_JAVA_API ZSTD_CStream* zstd_java_createCStream(void) {
+    return ZSTD_createCStream();
+}
+
+ZSTD_JAVA_API ZSTD_DCtx* zstd_java_createDCtx(void) {
+    return ZSTD_createDCtx();
+}
+
+ZSTD_JAVA_API ZSTD_DStream* zstd_java_createDStream(void) {
+    return ZSTD_createDStream();
+}
+
+ZSTD_JAVA_API size_t zstd_java_CStreamOutSize(void) {
+    return ZSTD_CStreamOutSize();
+}
+
+ZSTD_JAVA_API size_t zstd_java_DCtx_loadDictionary(ZSTD_DCtx* dctx, const void* dict, size_t dictSize) {
+    return ZSTD_DCtx_loadDictionary(dctx, dict, dictSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_DCtx_loadDictionary_advanced(ZSTD_DCtx* dctx, const void* dict, size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod, ZSTD_dictContentType_e dictContentType) {
+    return ZSTD_DCtx_loadDictionary_advanced(dctx, dict, dictSize, dictLoadMethod, dictContentType);
+}
+
+ZSTD_JAVA_API size_t zstd_java_DCtx_refDDict(ZSTD_DCtx* dctx, const ZSTD_DDict* ddict) {
+    return ZSTD_DCtx_refDDict(dctx, ddict);
+}
+
+ZSTD_JAVA_API size_t zstd_java_DCtx_reset(ZSTD_DCtx* dctx, ZSTD_ResetDirective reset) {
+    return ZSTD_DCtx_reset(dctx, reset);
+}
+
+ZSTD_JAVA_API size_t zstd_java_DCtx_setParameter(ZSTD_DCtx* dctx, ZSTD_dParameter param, int value) {
+    return ZSTD_DCtx_setParameter(dctx, param, value);
+}
+
+ZSTD_JAVA_API size_t zstd_java_decompress(void* dst, size_t dstCapacity, const void* src, size_t compressedSize) {
+    return ZSTD_decompress(dst, dstCapacity, src, compressedSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_decompressDCtx(ZSTD_DCtx* dctx, void* dst, size_t dstCapacity, const void* src, size_t srcSize) {
+    return ZSTD_decompressDCtx(dctx, dst, dstCapacity, src, srcSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_decompressStream_simpleArgs(ZSTD_DCtx* dctx, void* dst, size_t dstCapacity, size_t* dstPos, const void* src, size_t srcSize, size_t* srcPos) {
+    return ZSTD_decompressStream_simpleArgs(dctx, dst, dstCapacity, dstPos, src, srcSize, srcPos);
+}
+
+ZSTD_JAVA_API size_t zstd_java_DStreamInSize(void) {
+    return ZSTD_DStreamInSize();
+}
+
+ZSTD_JAVA_API size_t zstd_java_DStreamOutSize(void) {
+    return ZSTD_DStreamOutSize();
+}
+
+ZSTD_JAVA_API size_t zstd_java_findFrameCompressedSize(const void* src, size_t srcSize) {
+    return ZSTD_findFrameCompressedSize(src, srcSize);
+}
+
+ZSTD_JAVA_API size_t zstd_java_freeCCtx(ZSTD_CCtx* cctx) {
+    return ZSTD_freeCCtx(cctx);
+}
+
+ZSTD_JAVA_API size_t zstd_java_freeCDict(ZSTD_CDict* CDict) {
+    return ZSTD_freeCDict(CDict);
+}
+
+ZSTD_JAVA_API size_t zstd_java_freeCStream(ZSTD_CStream* zcs) {
+    return ZSTD_freeCStream(zcs);
+}
+
+ZSTD_JAVA_API size_t zstd_java_freeDCtx(ZSTD_DCtx* dctx) {
+    return ZSTD_freeDCtx(dctx);
+}
+
+ZSTD_JAVA_API size_t zstd_java_freeDDict(ZSTD_DDict* ddict) {
+    return ZSTD_freeDDict(ddict);
+}
+
+ZSTD_JAVA_API unsigned zstd_java_getDictID_fromDict(const void* dict, size_t dictSize) {
+    return ZSTD_getDictID_fromDict(dict, dictSize);
+}
+
+ZSTD_JAVA_API unsigned zstd_java_getDictID_fromFrame(const void* src, size_t srcSize) {
+    return ZSTD_getDictID_fromFrame(src, srcSize);
+}
+
+ZSTD_JAVA_API ZSTD_ErrorCode zstd_java_getErrorCode(size_t functionResult) {
+    return ZSTD_getErrorCode(functionResult);
+}
+
+ZSTD_JAVA_API const char* zstd_java_getErrorName(size_t result) {
+    return ZSTD_getErrorName(result);
+}
+
+ZSTD_JAVA_API ZSTD_frameProgression zstd_java_getFrameProgression(const ZSTD_CCtx* cctx) {
+    return ZSTD_getFrameProgression(cctx);
+}
+
+ZSTD_JAVA_API size_t zstd_java_initCStream(ZSTD_CStream* zcs, int compressionLevel) {
+    return ZSTD_initCStream(zcs, compressionLevel);
+}
+
+ZSTD_JAVA_API size_t zstd_java_initDStream(ZSTD_DStream* zds) {
+    return ZSTD_initDStream(zds);
+}
+
+ZSTD_JAVA_API unsigned zstd_java_isError(size_t result) {
+    return ZSTD_isError(result);
+}
+
+ZSTD_JAVA_API int zstd_java_maxCLevel(void) {
+    return ZSTD_maxCLevel();
+}
+
+ZSTD_JAVA_API int zstd_java_minCLevel(void) {
+    return ZSTD_minCLevel();
+}
+
+ZSTD_JAVA_API void zstd_java_registerSequenceProducer(ZSTD_CCtx* cctx, void* sequenceProducerState, ZSTD_sequenceProducer_F sequenceProducer) {
+    ZSTD_registerSequenceProducer(cctx, sequenceProducerState, sequenceProducer);
 }

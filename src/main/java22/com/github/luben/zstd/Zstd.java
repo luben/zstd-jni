@@ -71,14 +71,14 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param src the source buffer
      * @param level compression level
      * @param checksumFlag flag to enable or disable checksum
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compress(byte @NotNull [] dst, byte @NotNull [] src, int level, boolean checksumFlag) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -96,13 +96,13 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param src the source buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compress(byte @NotNull [] dst, byte @NotNull [] src, int level) {
         return compress(dst, src, level, false);
@@ -113,7 +113,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset offset from the start of the destination buffer
@@ -124,7 +124,7 @@ public class Zstd {
      * @param level compression level
      * @param checksumFlag flag to enable or disable checksum
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressByteArray(byte @NotNull [] dst, int dstOffset, int dstSize, byte @NotNull [] src, int srcOffset, int srcSize, int level, boolean checksumFlag) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -142,7 +142,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset offset from the start of the destination buffer
@@ -152,7 +152,7 @@ public class Zstd {
      * @param srcSize available data in the source buffer after the offset
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressByteArray(byte @NotNull [] dst, int dstOffset, int dstSize, byte @NotNull [] src, int srcOffset, int srcSize, int level) {
         return compressByteArray(dst, dstOffset, dstSize, src, srcOffset, srcSize, level, false);
@@ -163,7 +163,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset offset from the start of the destination buffer
@@ -174,7 +174,7 @@ public class Zstd {
      * @param level compression level
      * @param checksumFlag flag to enable or disable checksum
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressDirectByteBuffer(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, int level, boolean checksumFlag) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -192,7 +192,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset offset from the start of the destination buffer
@@ -202,7 +202,7 @@ public class Zstd {
      * @param srcSize available data in the source buffer after the offset
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressDirectByteBuffer(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, int level) {
         return compressDirectByteBuffer(dst, dstOffset, dstSize, src, srcOffset, srcSize, level, false);
@@ -214,7 +214,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst pointer to the destination buffer
      * @param dstSize available space in the destination buffer
@@ -223,7 +223,7 @@ public class Zstd {
      * @param level compression level
      * @param checksumFlag flag to enable or disable checksum
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressUnsafe(long dst, long dstSize, long src, long srcSize, int level, boolean checksumFlag) {
         MemorySegment cctx = ZstdBinding.createCCtx();
@@ -241,7 +241,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst pointer to the destination buffer
      * @param dstSize available space in the destination buffer
@@ -249,7 +249,7 @@ public class Zstd {
      * @param srcSize available data in the source buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressUnsafe(long dst, long dstSize, long src, long srcSize, int level) {
         return compressUnsafe(dst, dstSize, src, srcSize, level, false);
@@ -260,7 +260,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -270,7 +270,7 @@ public class Zstd {
      * @param dict the dictionary buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressUsingDict (byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, byte @NotNull [] dict, int level) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -288,7 +288,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -297,7 +297,7 @@ public class Zstd {
      * @param dict the dictionary buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressUsingDict (byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, byte @NotNull [] dict, int level) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -315,7 +315,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -326,7 +326,7 @@ public class Zstd {
      * @param dict the dictionary buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressDirectByteBufferUsingDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, byte @NotNull [] dict, int level) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -344,7 +344,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -353,7 +353,7 @@ public class Zstd {
      * @param length the length of available data in 'src' after `srcOffset'
      * @param dict the dictionary
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, @NotNull ZstdDictCompress dict) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -371,7 +371,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -379,7 +379,7 @@ public class Zstd {
      * @param srcOffset the start offset of 'src'
      * @param dict the dictionary
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, @NotNull ZstdDictCompress dict) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -408,7 +408,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param dstOffset the start offset of 'dst'
@@ -418,7 +418,7 @@ public class Zstd {
      * @param srcSize the length of 'src'
      * @param dict the dictionary
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compressDirectByteBufferFastDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, @NotNull ZstdDictCompress dict) {
         ZstdCompressCtx ctx = new ZstdCompressCtx();
@@ -439,7 +439,7 @@ public class Zstd {
      * @param dst the destination buffer
      * @param src the source buffer
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompress(byte @NotNull [] dst, byte @NotNull [] src) {
@@ -472,7 +472,7 @@ public class Zstd {
      * @param srcOffset offset from the start of the source buffer
      * @param srcSize available data in the source buffer after the offset
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressByteArray(byte @NotNull [] dst, int dstOffset, int dstSize, byte @NotNull [] src, int srcOffset, int srcSize) {
@@ -497,7 +497,7 @@ public class Zstd {
      * @param srcSize available data in the source buffer after the offset
      *
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressDirectByteBuffer(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize) {
@@ -520,7 +520,7 @@ public class Zstd {
      * @param srcSize available data in the source buffer after the offset
      *
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressUnsafe(long dst, long dstSize, long src, long srcSize) {
@@ -539,7 +539,7 @@ public class Zstd {
      * @param length the length of 'src'
      * @param dict the dictionary buffer
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressUsingDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, byte @NotNull [] dict) {
@@ -565,7 +565,7 @@ public class Zstd {
      * @param srcSize the  size of 'src'
      * @param dict the dictionary buffer
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressDirectByteBufferUsingDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, byte @NotNull [] dict) {
@@ -590,7 +590,7 @@ public class Zstd {
      * @param length the length of 'src'
      * @param dict the dictionary
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, @NotNull ZstdDictDecompress dict) {
@@ -616,7 +616,7 @@ public class Zstd {
      * @param srcSize the size of 'src'
      * @param dict the dictionary
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      *
      */
     public static long decompressDirectByteBufferFastDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, @NotNull ZstdDictDecompress dict) {
@@ -1186,7 +1186,7 @@ public class Zstd {
      * @param legacy  use the legacy training algorithm; otherwise cover
      * @param compressionLevel  optimal if using the same level as when compressing.
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      * @deprecated
      * Use the variant without `compressionLevel`
      */
@@ -1202,7 +1202,7 @@ public class Zstd {
      * @param dictBuffer the new dictionary buffer
      * @param legacy  use the legacy training algorithm; otherwise cover
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long trainFromBuffer(byte @NotNull [][] samples, byte @NotNull [] dictBuffer, boolean legacy) {
         Objects.requireNonNull(samples, "samples");
@@ -1261,7 +1261,7 @@ public class Zstd {
      * @param legacy  use the legacy training algorithm; oter
      * @param compressionLevel  optimal if using the same level as when compressing.
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      * @deprecated
      * Use the variant without `compressionLevel`
      */
@@ -1279,7 +1279,7 @@ public class Zstd {
      * @param legacy  use the legacy training algorithm; oter
      * @param compressionLevel  optimal if using the same level as when compressing.
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long trainFromBufferDirect(@NotNull ByteBuffer samples, int @NotNull [] sampleSizes, @NotNull ByteBuffer dictBuffer, boolean legacy) {
         Objects.requireNonNull(samples, "samples");
@@ -1404,7 +1404,7 @@ public class Zstd {
      * @param samples the samples buffer array
      * @param dictBuffer the new dictionary buffer
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long trainFromBuffer(byte @NotNull [][] samples, byte @NotNull [] dictBuffer) {
         return trainFromBuffer(samples, dictBuffer, false);
@@ -1417,7 +1417,7 @@ public class Zstd {
      * @param sampleSizes java integer array of sizes
      * @param dictBuffer the new dictionary buffer (preallocated direct byte buffer)
      * @return the number of bytes into buffer 'dictBuffer' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long trainFromBufferDirect(@NotNull ByteBuffer samples, int @NotNull [] sampleSizes, @NotNull ByteBuffer dictBuffer) {
         return trainFromBufferDirect(samples, sampleSizes, dictBuffer, false);
@@ -1660,14 +1660,14 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dst the destination buffer
      * @param src the source buffer
      * @param dict the dictionary buffer
      * @param level compression level
      * @return  the number of bytes written into buffer 'dst' or an error code if
-     *          it fails (which can be tested using ZSTD_isError())
+     *          it fails (which can be tested using zstd_java_isError())
      */
     public static long compress(byte @NotNull [] dst, byte @NotNull [] src, byte @NotNull [] dict, int level) {
         return compressUsingDict(dst, 0, src, 0, src.length, dict, level);
@@ -1678,7 +1678,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dstBuff the destination buffer
      * @param srcBuff the source buffer
@@ -1702,7 +1702,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param srcBuff the source buffer
      * @param dict the dictionary buffer
@@ -1725,7 +1725,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dstBuff the destination buffer
      * @param srcBuff the source buffer
@@ -1748,7 +1748,7 @@ public class Zstd {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param srcBuff the source buffer
      * @param dict the dictionary buffer
@@ -2002,7 +2002,7 @@ public class Zstd {
      * @param src the source buffer
      * @param dict the dictionary buffer
      * @return the number of bytes decompressed into destination buffer (originalSize)
-     *          or an errorCode if it fails (which can be tested using ZSTD_isError())
+     *          or an errorCode if it fails (which can be tested using zstd_java_isError())
      */
     public static long decompress(byte @NotNull [] dst, byte @NotNull [] src, byte @NotNull [] dict) {
         return decompressUsingDict(dst, 0, src, 0, src.length, dict);

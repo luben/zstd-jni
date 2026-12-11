@@ -47,7 +47,7 @@ public class ZstdCompressCtx implements Closeable {
     @Nullable
     private ZstdBinding.SizeTRef srcPos = null;
 
-    /* The cell ZSTD_getFrameProgression writes its struct into, built on first use for
+    /* The cell zstd_java_getFrameProgression writes its struct into, built on first use for
      * the same reason as the two above: nothing else in the class needs it. Reused
      * across calls, so a context polled for progression from two threads at once would
      * race on it - as it would on the position slots, and as the class's own "one per
@@ -586,7 +586,7 @@ public class ZstdCompressCtx implements Closeable {
      * absolute end offsets, which is why they are compared against the offsets.
      *
      * Returns 0 or a negated ZSTD_error_* constant, which the four callers test with
-     * ZstdBinding.isError exactly as the C tests it with ZSTD_isError. */
+     * ZstdBinding.isError exactly as the C tests it with zstd_java_isError. */
     private static long validateCompressStreamBounds(int dstOffset, int dstSize, int srcOffset, int srcSize) {
         if (0 > dstOffset || dstOffset > dstSize) return -ZstdBinding.ZSTD_ERROR_DST_SIZE_TOO_SMALL;
         if (0 > srcOffset || srcOffset > srcSize) return -ZstdBinding.ZSTD_ERROR_SRC_SIZE_WRONG;
@@ -716,7 +716,7 @@ public class ZstdCompressCtx implements Closeable {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound(). This is a low-level function that does not take into
+     * zstd_java_compressBound(). This is a low-level function that does not take into
      * account or affect the `limit` or `position` of source or destination buffers.
      *
      * @param dstBuff the destination buffer - must be direct
@@ -774,7 +774,7 @@ public class ZstdCompressCtx implements Closeable {
      *
      * Destination buffer should be sized to handle worst cases situations (input
      * data not compressible). Worst case size evaluation is provided by function
-     * ZSTD_compressBound().
+     * zstd_java_compressBound().
      *
      * @param dstBuff the destination buffer (byte array)
      * @param dstOffset the start offset of 'dstBuff'

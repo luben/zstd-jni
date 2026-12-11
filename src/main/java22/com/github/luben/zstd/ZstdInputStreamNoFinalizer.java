@@ -181,14 +181,14 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
                     // failed before the DCtx was touched: native does not reference the dict
                     dict.releaseSharedLock();
                 } else {
-                    // ZSTD_DCtx_refDDict fails on growing ddictSet only after it has made this dict
+                    // zstd_java_DCtx_refDDict fails on growing ddictSet only after it has made this dict
                     // the current one, so native may still use it: keep it locked until close()
                     active_dicts.addFirst(dict);
                 }
             }
             throw new ZstdIOException(size);
         }
-        // ZSTD_DCtx_refDDict dropped the previous current dict. If that one was loaded in
+        // zstd_java_DCtx_refDDict dropped the previous current dict. If that one was loaded in
         // single-dict mode it is not in ddictSet, so native no longer references it.
         ZstdDictDecompress previous = singleDict;
         if (isMultiDict) {
@@ -398,7 +398,7 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
      *
      * This reuses the existing native {@code ZSTD_DStream} context, including its
      * internal window buffer and any previously loaded dictionary. The native context
-     * is reset via {@code ZSTD_DCtx_reset} with {@code ZSTD_reset_session_only},
+     * is reset via {@code zstd_java_DCtx_reset} with {@code ZSTD_reset_session_only},
      * which resets the session state without freeing or reallocating the window buffer
      * and without clearing loaded dictionaries or parameters.
      * If the next frame's window size fits within the existing buffer, no native memory
@@ -411,7 +411,7 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
      * for its lifecycle.
      *
      * This is intended for pooling: instead of creating a new
-     * {@code ZstdInputStreamNoFinalizer} (which calls {@code ZSTD_createDStream} +
+     * {@code ZstdInputStreamNoFinalizer} (which calls {@code zstd_java_createDStream} +
      * {@code malloc}) for each compressed stream and then closing it (which calls
      * {@code ZSTD_freeDStream} + {@code free}), callers can keep a single instance
      * and call {@code reset()} with each new input stream.

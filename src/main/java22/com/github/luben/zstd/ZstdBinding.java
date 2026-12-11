@@ -217,49 +217,49 @@ final class ZstdBinding {
     /* ZSTD_dictLoadMethod_e */
     static final int ZSTD_DLM_BY_COPY = readConstant("dlm_byCopy");
 
-    private static final MethodHandle ZSTD_DCtx_setParameter =
-            downcall("ZSTD_DCtx_setParameter",
+    private static final MethodHandle zstd_java_DCtx_setParameter =
+            downcall("zstd_java_DCtx_setParameter",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, int.class, int.class));
-    private static final MethodHandle ZSTD_registerSequenceProducer =
-            downcall("ZSTD_registerSequenceProducer",
+    private static final MethodHandle zstd_java_registerSequenceProducer =
+            downcall("zstd_java_registerSequenceProducer",
                     FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
                     MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class));
 
-    private static final MethodHandle ZSTD_compressBound =
+    private static final MethodHandle zstd_java_compressBound =
             downcall(
-                    "ZSTD_compressBound",
+                    "zstd_java_compressBound",
                     FunctionDescriptor.of(C_SIZE_T, C_SIZE_T),
                     MethodType.methodType(long.class, long.class));
-    private static final MethodHandle ZSTD_isError =
+    private static final MethodHandle zstd_java_isError =
             downcall(
-                    "ZSTD_isError",
+                    "zstd_java_isError",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, C_SIZE_T),
                     MethodType.methodType(int.class, long.class));
-    private static final MethodHandle ZSTD_getErrorName =
+    private static final MethodHandle zstd_java_getErrorName =
             downcall(
-                    "ZSTD_getErrorName",
+                    "zstd_java_getErrorName",
                     FunctionDescriptor.of(ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(MemorySegment.class, long.class));
-    private static final MethodHandle ZSTD_getErrorCode =
+    private static final MethodHandle zstd_java_getErrorCode =
             downcall(
-                    "ZSTD_getErrorCode",
+                    "zstd_java_getErrorCode",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, C_SIZE_T),
                     MethodType.methodType(int.class, long.class));
-    private static final MethodHandle ZSTD_minCLevel =
+    private static final MethodHandle zstd_java_minCLevel =
             downcall(
-                    "ZSTD_minCLevel",
+                    "zstd_java_minCLevel",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT),
                     MethodType.methodType(int.class));
-    private static final MethodHandle ZSTD_maxCLevel =
+    private static final MethodHandle zstd_java_maxCLevel =
             downcall(
-                    "ZSTD_maxCLevel",
+                    "zstd_java_maxCLevel",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT),
                     MethodType.methodType(int.class));
 
-    private static final MethodHandle ZSTD_freeCDict =
+    private static final MethodHandle zstd_java_freeCDict =
             downcall(
-                    "ZSTD_freeCDict",
+                    "zstd_java_freeCDict",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
     /* Dictionary creation goes through ffm_zstd.c helpers, shared with the JNI code,
@@ -295,40 +295,40 @@ final class ZstdBinding {
                             ValueLayout.JAVA_INT, ValueLayout.JAVA_INT),
                     MethodType.methodType(MemorySegment.class, MemorySegment.class, long.class,
                             int.class, int.class));
-    private static final MethodHandle ZSTD_freeDDict =
+    private static final MethodHandle zstd_java_freeDDict =
             downcall(
-                    "ZSTD_freeDDict",
+                    "zstd_java_freeDDict",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
 
-    private static final MethodHandle ZSTD_CStreamOutSize =
+    private static final MethodHandle zstd_java_CStreamOutSize =
             downcall(
-                    "ZSTD_CStreamOutSize",
+                    "zstd_java_CStreamOutSize",
                     FunctionDescriptor.of(C_SIZE_T),
                     MethodType.methodType(long.class));
-    private static final MethodHandle ZSTD_createCStream =
+    private static final MethodHandle zstd_java_createCStream =
             downcall(
-                    "ZSTD_createCStream",
+                    "zstd_java_createCStream",
                     FunctionDescriptor.of(ValueLayout.ADDRESS),
                     MethodType.methodType(MemorySegment.class));
-    private static final MethodHandle ZSTD_freeCStream =
+    private static final MethodHandle zstd_java_freeCStream =
             downcall(
-                    "ZSTD_freeCStream",
+                    "zstd_java_freeCStream",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
-    private static final MethodHandle ZSTD_CCtx_reset =
+    private static final MethodHandle zstd_java_CCtx_reset =
             downcall(
-                    "ZSTD_CCtx_reset",
+                    "zstd_java_CCtx_reset",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, int.class));
-    private static final MethodHandle ZSTD_initCStream =
+    private static final MethodHandle zstd_java_initCStream =
             downcall(
-                    "ZSTD_initCStream",
+                    "zstd_java_initCStream",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, int.class));
-    private static final MethodHandle ZSTD_CCtx_setParameter =
+    private static final MethodHandle zstd_java_CCtx_setParameter =
             downcall(
-                    "ZSTD_CCtx_setParameter",
+                    "zstd_java_CCtx_setParameter",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_CCtx* cctx
@@ -337,46 +337,46 @@ final class ZstdBinding {
                     MethodType.methodType(long.class, MemorySegment.class, int.class, int.class));
     /* critical: the dictionary is a caller-supplied heap byte[]. libzstd copies it
      * (ZSTD_dlm_byCopy is the default), so nothing retains the pointer past the call. */
-    private static final MethodHandle ZSTD_CCtx_loadDictionary =
+    private static final MethodHandle zstd_java_CCtx_loadDictionary =
             downcallCritical(
-                    "ZSTD_CCtx_loadDictionary",
+                    "zstd_java_CCtx_loadDictionary",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class, long.class));
-    /* critical and copying (ZSTD_dlm_byCopy), as ZSTD_CCtx_loadDictionary. */
-    private static final MethodHandle ZSTD_CCtx_loadDictionary_advanced =
+    /* critical and copying (ZSTD_dlm_byCopy), as zstd_java_CCtx_loadDictionary. */
+    private static final MethodHandle zstd_java_CCtx_loadDictionary_advanced =
             downcallCritical(
-                    "ZSTD_CCtx_loadDictionary_advanced",
+                    "zstd_java_CCtx_loadDictionary_advanced",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS, C_SIZE_T,
                             ValueLayout.JAVA_INT,                                      // ZSTD_dictLoadMethod_e
                             ValueLayout.JAVA_INT),                                     // ZSTD_dictContentType_e
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class, long.class,
                             int.class, int.class));
-    private static final MethodHandle ZSTD_CCtx_refCDict =
+    private static final MethodHandle zstd_java_CCtx_refCDict =
             downcall(
-                    "ZSTD_CCtx_refCDict",
+                    "zstd_java_CCtx_refCDict",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class));
-    private static final MethodHandle ZSTD_createCCtx =
+    private static final MethodHandle zstd_java_createCCtx =
             downcall(
-                    "ZSTD_createCCtx",
+                    "zstd_java_createCCtx",
                     FunctionDescriptor.of(ValueLayout.ADDRESS),
                     MethodType.methodType(MemorySegment.class));
-    private static final MethodHandle ZSTD_freeCCtx =
+    private static final MethodHandle zstd_java_freeCCtx =
             downcall(
-                    "ZSTD_freeCCtx",
+                    "zstd_java_freeCCtx",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
-    private static final MethodHandle ZSTD_CCtx_setPledgedSrcSize =
+    private static final MethodHandle zstd_java_CCtx_setPledgedSrcSize =
             downcall(
-                    "ZSTD_CCtx_setPledgedSrcSize",
+                    "zstd_java_CCtx_setPledgedSrcSize",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_LONG_LONG),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
     /* critical: dst and src may both be heap byte[]s, and the one-shot entry point
      * takes them as plain pointer arguments, so neither needs staging. The JNI
      * implementation pins them the same way (GetPrimitiveArrayCritical). */
-    private static final MethodHandle ZSTD_compress2 =
+    private static final MethodHandle zstd_java_compress2 =
             downcallCritical(
-                    "ZSTD_compress2",
+                    "zstd_java_compress2",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_CCtx* cctx
@@ -389,9 +389,9 @@ final class ZstdBinding {
     /* Not critical: for callers whose JNI counterpart passes raw native addresses and
      * pins nothing (Zstd.compressUnsafe, ZstdCompressCtx.compressDirectByteBuffer0). A critical call blocks GC for its whole
      * duration, which JNI never did on these paths. */
-    private static final MethodHandle ZSTD_compress2_native =
+    private static final MethodHandle zstd_java_compress2_native =
             downcall(
-                    "ZSTD_compress2",
+                    "zstd_java_compress2",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_CCtx* cctx
@@ -435,9 +435,9 @@ final class ZstdBinding {
      * and the i386 FallbackLinker silently writes the struct somewhere else and leaves
      * the array zeroed.
      */
-    private static final MethodHandle ZSTD_getFrameProgression =
+    private static final MethodHandle zstd_java_getFrameProgression =
             downcall(
-                    "ZSTD_getFrameProgression",
+                    "zstd_java_getFrameProgression",
                     FunctionDescriptor.of(ZSTD_frameProgression, ValueLayout.ADDRESS),
                     MethodType.methodType(MemorySegment.class, SegmentAllocator.class, MemorySegment.class));
 
@@ -449,9 +449,9 @@ final class ZstdBinding {
      * variant to "binders from dynamic languages which have troubles handling
      * structures containing memory pointers".
      */
-    private static final MethodHandle ZSTD_compressStream2_simpleArgs =
+    private static final MethodHandle zstd_java_compressStream2_simpleArgs =
             downcallCritical(
-                    "ZSTD_compressStream2_simpleArgs",
+                    "zstd_java_compressStream2_simpleArgs",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_CCtx* cctx
@@ -464,40 +464,40 @@ final class ZstdBinding {
                             MemorySegment.class, long.class, MemorySegment.class,
                             int.class));
 
-    private static final MethodHandle ZSTD_DStreamInSize =
+    private static final MethodHandle zstd_java_DStreamInSize =
             downcall(
-                    "ZSTD_DStreamInSize",
+                    "zstd_java_DStreamInSize",
                     FunctionDescriptor.of(C_SIZE_T),
                     MethodType.methodType(long.class));
-    private static final MethodHandle ZSTD_DStreamOutSize =
+    private static final MethodHandle zstd_java_DStreamOutSize =
             downcall(
-                    "ZSTD_DStreamOutSize",
+                    "zstd_java_DStreamOutSize",
                     FunctionDescriptor.of(C_SIZE_T),
                     MethodType.methodType(long.class));
-    private static final MethodHandle ZSTD_createDStream =
+    private static final MethodHandle zstd_java_createDStream =
             downcall(
-                    "ZSTD_createDStream",
+                    "zstd_java_createDStream",
                     FunctionDescriptor.of(ValueLayout.ADDRESS),
                     MethodType.methodType(MemorySegment.class));
-    private static final MethodHandle ZSTD_initDStream =
+    private static final MethodHandle zstd_java_initDStream =
             downcall(
-                    "ZSTD_initDStream",
+                    "zstd_java_initDStream",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
     /* ZSTD_freeDStream's counterpart, and the one the JNI implementation calls:
      * a ZSTD_DStream is a ZSTD_DCtx, and both functions free it the same way. */
-    private static final MethodHandle ZSTD_freeDCtx =
+    private static final MethodHandle zstd_java_freeDCtx =
             downcall(
-                    "ZSTD_freeDCtx",
+                    "zstd_java_freeDCtx",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class));
 
-    /* The decompression twin of ZSTD_compressStream2_simpleArgs, chosen for the
+    /* The decompression twin of zstd_java_compressStream2_simpleArgs, chosen for the
      * same reason: no ZSTD_inBuffer / ZSTD_outBuffer means every pointer argument
      * can be a heap byte[] under Linker.Option.critical. */
-    private static final MethodHandle ZSTD_decompressStream_simpleArgs =
+    private static final MethodHandle zstd_java_decompressStream_simpleArgs =
             downcallCritical(
-                    "ZSTD_decompressStream_simpleArgs",
+                    "zstd_java_decompressStream_simpleArgs",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_DCtx* dctx
@@ -508,42 +508,42 @@ final class ZstdBinding {
                             MemorySegment.class, long.class, MemorySegment.class,
                             MemorySegment.class, long.class, MemorySegment.class));
 
-    private static final MethodHandle ZSTD_createDCtx =
+    private static final MethodHandle zstd_java_createDCtx =
             downcall(
-                    "ZSTD_createDCtx",
+                    "zstd_java_createDCtx",
                     FunctionDescriptor.of(ValueLayout.ADDRESS),
                     MethodType.methodType(MemorySegment.class));
-    private static final MethodHandle ZSTD_DCtx_reset =
+    private static final MethodHandle zstd_java_DCtx_reset =
             downcall(
-                    "ZSTD_DCtx_reset",
+                    "zstd_java_DCtx_reset",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, int.class));
     /* critical: the dictionary is a caller-supplied heap byte[], copied by libzstd
-     * (ZSTD_dlm_byCopy), as with ZSTD_CCtx_loadDictionary. */
-    private static final MethodHandle ZSTD_DCtx_loadDictionary =
+     * (ZSTD_dlm_byCopy), as with zstd_java_CCtx_loadDictionary. */
+    private static final MethodHandle zstd_java_DCtx_loadDictionary =
             downcallCritical(
-                    "ZSTD_DCtx_loadDictionary",
+                    "zstd_java_DCtx_loadDictionary",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class, long.class));
-    /* critical and copying (ZSTD_dlm_byCopy), as ZSTD_DCtx_loadDictionary. */
-    private static final MethodHandle ZSTD_DCtx_loadDictionary_advanced =
+    /* critical and copying (ZSTD_dlm_byCopy), as zstd_java_DCtx_loadDictionary. */
+    private static final MethodHandle zstd_java_DCtx_loadDictionary_advanced =
             downcallCritical(
-                    "ZSTD_DCtx_loadDictionary_advanced",
+                    "zstd_java_DCtx_loadDictionary_advanced",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS, C_SIZE_T,
                             ValueLayout.JAVA_INT,                                      // ZSTD_dictLoadMethod_e
                             ValueLayout.JAVA_INT),                                     // ZSTD_dictContentType_e
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class, long.class,
                             int.class, int.class));
-    private static final MethodHandle ZSTD_DCtx_refDDict =
+    private static final MethodHandle zstd_java_DCtx_refDDict =
             downcall(
-                    "ZSTD_DCtx_refDDict",
+                    "zstd_java_DCtx_refDDict",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
                     MethodType.methodType(long.class, MemorySegment.class, MemorySegment.class));
     /* critical: dst and src may both be heap byte[]s, passed as plain pointer
-     * arguments - the decompression twin of ZSTD_compress2. */
-    private static final MethodHandle ZSTD_decompressDCtx =
+     * arguments - the decompression twin of zstd_java_compress2. */
+    private static final MethodHandle zstd_java_decompressDCtx =
             downcallCritical(
-                    "ZSTD_decompressDCtx",
+                    "zstd_java_decompressDCtx",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_DCtx* dctx
@@ -555,9 +555,9 @@ final class ZstdBinding {
                             MemorySegment.class, long.class));
     /* Not critical: for ZstdDecompressCtx.decompressDirectByteBuffer0, whose JNI
      * counterpart passes direct-buffer addresses and pins nothing. */
-    private static final MethodHandle ZSTD_decompressDCtx_native =
+    private static final MethodHandle zstd_java_decompressDCtx_native =
             downcall(
-                    "ZSTD_decompressDCtx",
+                    "zstd_java_decompressDCtx",
                     FunctionDescriptor.of(
                             C_SIZE_T,
                             ValueLayout.ADDRESS,                                       // ZSTD_DCtx* dctx
@@ -581,13 +581,13 @@ final class ZstdBinding {
             MemoryLayout.PathElement.groupElement("zParams"),
             MemoryLayout.PathElement.groupElement("compressionLevel"));
 
-    private static final MethodHandle ZSTD_findFrameCompressedSize =
-            downcallCritical("ZSTD_findFrameCompressedSize",
+    private static final MethodHandle zstd_java_findFrameCompressedSize =
+            downcallCritical("zstd_java_findFrameCompressedSize",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
     // Not critical: for direct buffers, whose JNI counterpart pins nothing.
-    private static final MethodHandle ZSTD_findFrameCompressedSize_native =
-            downcall("ZSTD_findFrameCompressedSize",
+    private static final MethodHandle zstd_java_findFrameCompressedSize_native =
+            downcall("zstd_java_findFrameCompressedSize",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
     /* JNI_ZSTD_decompressedSize, ported to ffm_zstd.c. Critical for byte[] (JNI pins
@@ -600,33 +600,33 @@ final class ZstdBinding {
             downcall("zstd_java_decompressedSize",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, long.class, int.class));
-    private static final MethodHandle ZSTD_getDictID_fromFrame =
-            downcallCritical("ZSTD_getDictID_fromFrame",
+    private static final MethodHandle zstd_java_getDictID_fromFrame =
+            downcallCritical("zstd_java_getDictID_fromFrame",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
     // Not critical: for direct buffers, whose JNI counterpart pins nothing.
-    private static final MethodHandle ZSTD_getDictID_fromFrame_native =
-            downcall("ZSTD_getDictID_fromFrame",
+    private static final MethodHandle zstd_java_getDictID_fromFrame_native =
+            downcall("zstd_java_getDictID_fromFrame",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
-    private static final MethodHandle ZSTD_getDictID_fromDict =
-            downcallCritical("ZSTD_getDictID_fromDict",
+    private static final MethodHandle zstd_java_getDictID_fromDict =
+            downcallCritical("zstd_java_getDictID_fromDict",
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class));
-    private static final MethodHandle ZSTD_decompress =
-            downcall("ZSTD_decompress",
+    private static final MethodHandle zstd_java_decompress =
+            downcall("zstd_java_decompress",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class, MemorySegment.class, long.class));
     // Training may run for a long time: use ordinary calls with native buffers.
     // This fork's default trainer has a sixth argument, compressionLevel.
-    private static final MethodHandle ZDICT_trainFromBuffer =
-            downcall("ZDICT_trainFromBuffer",
+    private static final MethodHandle zstd_java_trainFromBuffer =
+            downcall("zstd_java_trainFromBuffer",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T,
                             ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, long.class,
                             MemorySegment.class, MemorySegment.class, int.class));
-    private static final MethodHandle ZDICT_trainFromBuffer_legacy =
-            downcall("ZDICT_trainFromBuffer_legacy",
+    private static final MethodHandle zstd_java_trainFromBuffer_legacy =
+            downcall("zstd_java_trainFromBuffer_legacy",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T,
                             ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ZDICT_LEGACY_PARAMS),
                     MethodType.methodType(long.class, MemorySegment.class, long.class,
@@ -634,51 +634,51 @@ final class ZstdBinding {
 
     static long findFrameCompressedSize(MemorySegment src, long size) {
         try {
-            return (long) ZSTD_findFrameCompressedSize.invokeExact(src, size);
+            return (long) zstd_java_findFrameCompressedSize.invokeExact(src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_findFrameCompressedSize failed", t);
+            throw new AssertionError("Call to zstd_java_findFrameCompressedSize failed", t);
         }
     }
 
     /** {@link #findFrameCompressedSize} without critical mode; `src` must be a native segment. */
     static long findFrameCompressedSizeNative(MemorySegment src, long size) {
         try {
-            return (long) ZSTD_findFrameCompressedSize_native.invokeExact(src, size);
+            return (long) zstd_java_findFrameCompressedSize_native.invokeExact(src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_findFrameCompressedSize failed", t);
+            throw new AssertionError("Call to zstd_java_findFrameCompressedSize failed", t);
         }
     }
 
     static long getDictIDFromFrame(MemorySegment src, long size) {
         try {
-            return (long) ZSTD_getDictID_fromFrame.invokeExact(src, size);
+            return (long) zstd_java_getDictID_fromFrame.invokeExact(src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getDictID_fromFrame failed", t);
+            throw new AssertionError("Call to zstd_java_getDictID_fromFrame failed", t);
         }
     }
 
     /** {@link #getDictIDFromFrame} without critical mode; `src` must be a native segment. */
     static long getDictIDFromFrameNative(MemorySegment src, long size) {
         try {
-            return (long) ZSTD_getDictID_fromFrame_native.invokeExact(src, size);
+            return (long) zstd_java_getDictID_fromFrame_native.invokeExact(src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getDictID_fromFrame failed", t);
+            throw new AssertionError("Call to zstd_java_getDictID_fromFrame failed", t);
         }
     }
 
     static long getDictIDFromDict(MemorySegment src, long size) {
         try {
-            return (long) ZSTD_getDictID_fromDict.invokeExact(src, size);
+            return (long) zstd_java_getDictID_fromDict.invokeExact(src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getDictID_fromDict failed", t);
+            throw new AssertionError("Call to zstd_java_getDictID_fromDict failed", t);
         }
     }
 
     static long decompress(MemorySegment dst, long capacity, MemorySegment src, long size) {
         try {
-            return (long) ZSTD_decompress.invokeExact(dst, capacity, src, size);
+            return (long) zstd_java_decompress.invokeExact(dst, capacity, src, size);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_decompress failed", t);
+            throw new AssertionError("Call to zstd_java_decompress failed", t);
         }
     }
 
@@ -733,10 +733,10 @@ final class ZstdBinding {
         }
         try {
             if (legacy) {
-                return (long) ZDICT_trainFromBuffer_legacy.invokeExact(
+                return (long) zstd_java_trainFromBuffer_legacy.invokeExact(
                         dst, dst.byteSize(), samples, sizes, count, params);
             }
-            return (long) ZDICT_trainFromBuffer.invokeExact(
+            return (long) zstd_java_trainFromBuffer.invokeExact(
                     dst, dst.byteSize(), samples, sizes, count);
         } catch (Throwable t) {
             throw new AssertionError("Call to dictionary trainer failed", t);
@@ -820,7 +820,7 @@ final class ZstdBinding {
      * These checks replace error checks previously performed inside the JNI C code.
      * <p>
      * Tests the sign bit of the native {@code size_t}: zstd errors set it, while the
-     * successful results handled here do not. This is broader than {@code ZSTD_isError},
+     * successful results handled here do not. This is broader than {@code zstd_java_isError},
      * but avoids hard-coding its version-dependent error-code limit.
      * <p>
      * On 32-bit platforms, cast back to {@code int} because {@code adapt} zero-extends
@@ -839,129 +839,129 @@ final class ZstdBinding {
 
     static long compressBound(long srcSize) {
         try {
-            return (long) ZSTD_compressBound.invokeExact(srcSize);
+            return (long) zstd_java_compressBound.invokeExact(srcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_compressBound failed", t);
+            throw new AssertionError("Call to zstd_java_compressBound failed", t);
         }
     }
 
     static boolean isErrorCode(long code) {
         try {
-            return (int) ZSTD_isError.invokeExact(code) != 0;
+            return (int) zstd_java_isError.invokeExact(code) != 0;
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_isError failed", t);
+            throw new AssertionError("Call to zstd_java_isError failed", t);
         }
     }
 
     static @NotNull String getErrorName(long code) {
         try {
-            MemorySegment name = (MemorySegment) ZSTD_getErrorName.invokeExact(code);
+            MemorySegment name = (MemorySegment) zstd_java_getErrorName.invokeExact(code);
             // libzstd owns this NUL-terminated static string. The pointer result has
             // zero extent; allow scanning through its terminator, without owning or
             // freeing the library's storage. The Java String copies the bytes.
             return name.reinterpret(Long.MAX_VALUE).getString(0);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getErrorName failed", t);
+            throw new AssertionError("Call to zstd_java_getErrorName failed", t);
         }
     }
 
     static long getErrorCode(long code) {
         try {
-            return (long) (int) ZSTD_getErrorCode.invokeExact(code);
+            return (long) (int) zstd_java_getErrorCode.invokeExact(code);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getErrorCode failed", t);
+            throw new AssertionError("Call to zstd_java_getErrorCode failed", t);
         }
     }
 
     static int minCLevel() {
         try {
-            return (int) ZSTD_minCLevel.invokeExact();
+            return (int) zstd_java_minCLevel.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_minCLevel failed", t);
+            throw new AssertionError("Call to zstd_java_minCLevel failed", t);
         }
     }
 
     static int maxCLevel() {
         try {
-            return (int) ZSTD_maxCLevel.invokeExact();
+            return (int) zstd_java_maxCLevel.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_maxCLevel failed", t);
+            throw new AssertionError("Call to zstd_java_maxCLevel failed", t);
         }
     }
 
     static long cStreamOutSize() {
         try {
-            return (long) ZSTD_CStreamOutSize.invokeExact();
+            return (long) zstd_java_CStreamOutSize.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CStreamOutSize failed", t);
+            throw new AssertionError("Call to zstd_java_CStreamOutSize failed", t);
         }
     }
 
     static @NotNull MemorySegment createCStream() {
         try {
-            return (MemorySegment) ZSTD_createCStream.invokeExact();
+            return (MemorySegment) zstd_java_createCStream.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_createCStream failed", t);
+            throw new AssertionError("Call to zstd_java_createCStream failed", t);
         }
     }
 
     static long freeCStream(@NotNull MemorySegment cctx) {
         try {
-            return (long) ZSTD_freeCStream.invokeExact(cctx);
+            return (long) zstd_java_freeCStream.invokeExact(cctx);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_freeCStream failed", t);
+            throw new AssertionError("Call to zstd_java_freeCStream failed", t);
         }
     }
 
     /** @param directive one of the ZSTD_RESET_* values */
     static long resetCCtx(@NotNull MemorySegment cctx, int directive) {
         try {
-            return (long) ZSTD_CCtx_reset.invokeExact(cctx, directive);
+            return (long) zstd_java_CCtx_reset.invokeExact(cctx, directive);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_reset failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_reset failed", t);
         }
     }
 
     static long initCStream(@NotNull MemorySegment cctx, int level) {
         try {
-            return (long) ZSTD_initCStream.invokeExact(cctx, level);
+            return (long) zstd_java_initCStream.invokeExact(cctx, level);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_initCStream failed", t);
+            throw new AssertionError("Call to zstd_java_initCStream failed", t);
         }
     }
 
     static long setDCtxParameter(@NotNull MemorySegment dctx, int param, int value) {
         try {
-            return (long) ZSTD_DCtx_setParameter.invokeExact(dctx, param, value);
+            return (long) zstd_java_DCtx_setParameter.invokeExact(dctx, param, value);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DCtx_setParameter failed", t);
+            throw new AssertionError("Call to zstd_java_DCtx_setParameter failed", t);
         }
     }
 
     static void registerSequenceProducer(@NotNull MemorySegment cctx, @NotNull MemorySegment state,
                                          @NotNull MemorySegment function) {
         try {
-            ZSTD_registerSequenceProducer.invokeExact(cctx, state, function);
+            zstd_java_registerSequenceProducer.invokeExact(cctx, state, function);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_registerSequenceProducer failed", t);
+            throw new AssertionError("Call to zstd_java_registerSequenceProducer failed", t);
         }
     }
 
     /** @param param one of the ZSTD_C_* values */
     static long setCCtxParameter(@NotNull MemorySegment cctx, int param, int value) {
         try {
-            return (long) ZSTD_CCtx_setParameter.invokeExact(cctx, param, value);
+            return (long) zstd_java_CCtx_setParameter.invokeExact(cctx, param, value);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_setParameter failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_setParameter failed", t);
         }
     }
 
     /** `dictSize` is a plain length: the dictionary always starts at the segment's base. */
     static long loadDictionary(@NotNull MemorySegment cctx, @NotNull MemorySegment dict, long dictSize) {
         try {
-            return (long) ZSTD_CCtx_loadDictionary.invokeExact(cctx, dict, dictSize);
+            return (long) zstd_java_CCtx_loadDictionary.invokeExact(cctx, dict, dictSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_loadDictionary failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_loadDictionary failed", t);
         }
     }
 
@@ -969,42 +969,42 @@ final class ZstdBinding {
     static long loadDictionaryAdvanced(@NotNull MemorySegment cctx, @NotNull MemorySegment dict, long dictSize,
                                        int dictContentType) {
         try {
-            return (long) ZSTD_CCtx_loadDictionary_advanced.invokeExact(cctx, dict, dictSize,
+            return (long) zstd_java_CCtx_loadDictionary_advanced.invokeExact(cctx, dict, dictSize,
                     ZSTD_DLM_BY_COPY, dictContentType);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_loadDictionary_advanced failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_loadDictionary_advanced failed", t);
         }
     }
 
     static long refCDict(@NotNull MemorySegment cctx, @NotNull MemorySegment cdict) {
         try {
-            return (long) ZSTD_CCtx_refCDict.invokeExact(cctx, cdict);
+            return (long) zstd_java_CCtx_refCDict.invokeExact(cctx, cdict);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_refCDict failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_refCDict failed", t);
         }
     }
 
     static @NotNull MemorySegment createCCtx() {
         try {
-            return (MemorySegment) ZSTD_createCCtx.invokeExact();
+            return (MemorySegment) zstd_java_createCCtx.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_createCCtx failed", t);
+            throw new AssertionError("Call to zstd_java_createCCtx failed", t);
         }
     }
 
     static long freeCCtx(@NotNull MemorySegment cctx) {
         try {
-            return (long) ZSTD_freeCCtx.invokeExact(cctx);
+            return (long) zstd_java_freeCCtx.invokeExact(cctx);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_freeCCtx failed", t);
+            throw new AssertionError("Call to zstd_java_freeCCtx failed", t);
         }
     }
 
     static long setPledgedSrcSize(@NotNull MemorySegment cctx, long pledgedSrcSize) {
         try {
-            return (long) ZSTD_CCtx_setPledgedSrcSize.invokeExact(cctx, pledgedSrcSize);
+            return (long) zstd_java_CCtx_setPledgedSrcSize.invokeExact(cctx, pledgedSrcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_CCtx_setPledgedSrcSize failed", t);
+            throw new AssertionError("Call to zstd_java_CCtx_setPledgedSrcSize failed", t);
         }
     }
 
@@ -1017,9 +1017,9 @@ final class ZstdBinding {
                           @NotNull MemorySegment dst, long dstCapacity,
                           @NotNull MemorySegment src, long srcSize) {
         try {
-            return (long) ZSTD_compress2.invokeExact(cctx, dst, dstCapacity, src, srcSize);
+            return (long) zstd_java_compress2.invokeExact(cctx, dst, dstCapacity, src, srcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_compress2 failed", t);
+            throw new AssertionError("Call to zstd_java_compress2 failed", t);
         }
     }
 
@@ -1028,14 +1028,14 @@ final class ZstdBinding {
                                 @NotNull MemorySegment dst, long dstCapacity,
                                 @NotNull MemorySegment src, long srcSize) {
         try {
-            return (long) ZSTD_compress2_native.invokeExact(cctx, dst, dstCapacity, src, srcSize);
+            return (long) zstd_java_compress2_native.invokeExact(cctx, dst, dstCapacity, src, srcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_compress2 failed", t);
+            throw new AssertionError("Call to zstd_java_compress2 failed", t);
         }
     }
 
     /**
-     * The buffer {@code ZSTD_getFrameProgression} writes its result into.
+     * The buffer {@code zstd_java_getFrameProgression} writes its result into.
      * <p>
      * A struct returned by value goes through a hidden pointer to memory the caller owns,
      * which FFM asks for as a {@link SegmentAllocator} first parameter on the handle: the
@@ -1073,9 +1073,9 @@ final class ZstdBinding {
                                                           @NotNull FrameProgressionBuffer into) {
         MemorySegment progression;
         try {
-            progression = (MemorySegment) ZSTD_getFrameProgression.invokeExact((SegmentAllocator) into, cctx);
+            progression = (MemorySegment) zstd_java_getFrameProgression.invokeExact((SegmentAllocator) into, cctx);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_getFrameProgression failed", t);
+            throw new AssertionError("Call to zstd_java_getFrameProgression failed", t);
         }
         return new ZstdFrameProgression(
                 progression.get(C_LONG_LONG, FP_INGESTED),
@@ -1100,53 +1100,53 @@ final class ZstdBinding {
                                 @NotNull MemorySegment src, long srcSize, @NotNull MemorySegment srcPos,
                                 int endOp) {
         try {
-            return (long) ZSTD_compressStream2_simpleArgs.invokeExact(
+            return (long) zstd_java_compressStream2_simpleArgs.invokeExact(
                     cctx,
                     dst, dstCapacity, dstPos,
                     src, srcSize, srcPos,
                     endOp);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_compressStream2_simpleArgs failed", t);
+            throw new AssertionError("Call to zstd_java_compressStream2_simpleArgs failed", t);
         }
     }
 
     static long dStreamInSize() {
         try {
-            return (long) ZSTD_DStreamInSize.invokeExact();
+            return (long) zstd_java_DStreamInSize.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DStreamInSize failed", t);
+            throw new AssertionError("Call to zstd_java_DStreamInSize failed", t);
         }
     }
 
     static long dStreamOutSize() {
         try {
-            return (long) ZSTD_DStreamOutSize.invokeExact();
+            return (long) zstd_java_DStreamOutSize.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DStreamOutSize failed", t);
+            throw new AssertionError("Call to zstd_java_DStreamOutSize failed", t);
         }
     }
 
     static @NotNull MemorySegment createDStream() {
         try {
-            return (MemorySegment) ZSTD_createDStream.invokeExact();
+            return (MemorySegment) zstd_java_createDStream.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_createDStream failed", t);
+            throw new AssertionError("Call to zstd_java_createDStream failed", t);
         }
     }
 
     static long initDStream(@NotNull MemorySegment dctx) {
         try {
-            return (long) ZSTD_initDStream.invokeExact(dctx);
+            return (long) zstd_java_initDStream.invokeExact(dctx);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_initDStream failed", t);
+            throw new AssertionError("Call to zstd_java_initDStream failed", t);
         }
     }
 
     static long freeDCtx(@NotNull MemorySegment dctx) {
         try {
-            return (long) ZSTD_freeDCtx.invokeExact(dctx);
+            return (long) zstd_java_freeDCtx.invokeExact(dctx);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_freeDCtx failed", t);
+            throw new AssertionError("Call to zstd_java_freeDCtx failed", t);
         }
     }
 
@@ -1164,38 +1164,38 @@ final class ZstdBinding {
                                  @NotNull MemorySegment dst, long dstCapacity, @NotNull MemorySegment dstPos,
                                  @NotNull MemorySegment src, long srcSize, @NotNull MemorySegment srcPos) {
         try {
-            return (long) ZSTD_decompressStream_simpleArgs.invokeExact(
+            return (long) zstd_java_decompressStream_simpleArgs.invokeExact(
                     dctx,
                     dst, dstCapacity, dstPos,
                     src, srcSize, srcPos);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_decompressStream_simpleArgs failed", t);
+            throw new AssertionError("Call to zstd_java_decompressStream_simpleArgs failed", t);
         }
     }
 
     static @NotNull MemorySegment createDCtx() {
         try {
-            return (MemorySegment) ZSTD_createDCtx.invokeExact();
+            return (MemorySegment) zstd_java_createDCtx.invokeExact();
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_createDCtx failed", t);
+            throw new AssertionError("Call to zstd_java_createDCtx failed", t);
         }
     }
 
     /** @param directive one of the ZSTD_RESET_* values */
     static long resetDCtx(@NotNull MemorySegment dctx, int directive) {
         try {
-            return (long) ZSTD_DCtx_reset.invokeExact(dctx, directive);
+            return (long) zstd_java_DCtx_reset.invokeExact(dctx, directive);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DCtx_reset failed", t);
+            throw new AssertionError("Call to zstd_java_DCtx_reset failed", t);
         }
     }
 
     /** `dictSize` is a plain length: the dictionary always starts at the segment's base. */
     static long loadDDictionary(@NotNull MemorySegment dctx, @NotNull MemorySegment dict, long dictSize) {
         try {
-            return (long) ZSTD_DCtx_loadDictionary.invokeExact(dctx, dict, dictSize);
+            return (long) zstd_java_DCtx_loadDictionary.invokeExact(dctx, dict, dictSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DCtx_loadDictionary failed", t);
+            throw new AssertionError("Call to zstd_java_DCtx_loadDictionary failed", t);
         }
     }
 
@@ -1203,18 +1203,18 @@ final class ZstdBinding {
     static long loadDDictionaryAdvanced(@NotNull MemorySegment dctx, @NotNull MemorySegment dict, long dictSize,
                                         int dictContentType) {
         try {
-            return (long) ZSTD_DCtx_loadDictionary_advanced.invokeExact(dctx, dict, dictSize,
+            return (long) zstd_java_DCtx_loadDictionary_advanced.invokeExact(dctx, dict, dictSize,
                     ZSTD_DLM_BY_COPY, dictContentType);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DCtx_loadDictionary_advanced failed", t);
+            throw new AssertionError("Call to zstd_java_DCtx_loadDictionary_advanced failed", t);
         }
     }
 
     static long refDDict(@NotNull MemorySegment dctx, @NotNull MemorySegment ddict) {
         try {
-            return (long) ZSTD_DCtx_refDDict.invokeExact(dctx, ddict);
+            return (long) zstd_java_DCtx_refDDict.invokeExact(dctx, ddict);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_DCtx_refDDict failed", t);
+            throw new AssertionError("Call to zstd_java_DCtx_refDDict failed", t);
         }
     }
 
@@ -1227,9 +1227,9 @@ final class ZstdBinding {
                                @NotNull MemorySegment dst, long dstCapacity,
                                @NotNull MemorySegment src, long srcSize) {
         try {
-            return (long) ZSTD_decompressDCtx.invokeExact(dctx, dst, dstCapacity, src, srcSize);
+            return (long) zstd_java_decompressDCtx.invokeExact(dctx, dst, dstCapacity, src, srcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_decompressDCtx failed", t);
+            throw new AssertionError("Call to zstd_java_decompressDCtx failed", t);
         }
     }
 
@@ -1238,9 +1238,9 @@ final class ZstdBinding {
                                      @NotNull MemorySegment dst, long dstCapacity,
                                      @NotNull MemorySegment src, long srcSize) {
         try {
-            return (long) ZSTD_decompressDCtx_native.invokeExact(dctx, dst, dstCapacity, src, srcSize);
+            return (long) zstd_java_decompressDCtx_native.invokeExact(dctx, dst, dstCapacity, src, srcSize);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_decompressDCtx failed", t);
+            throw new AssertionError("Call to zstd_java_decompressDCtx failed", t);
         }
     }
 
@@ -1267,9 +1267,9 @@ final class ZstdBinding {
 
     static long freeCDict(@NotNull MemorySegment dict) {
         try {
-            return (long) ZSTD_freeCDict.invokeExact(dict);
+            return (long) zstd_java_freeCDict.invokeExact(dict);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_freeCDict failed", t);
+            throw new AssertionError("Call to zstd_java_freeCDict failed", t);
         }
     }
 
@@ -1294,9 +1294,9 @@ final class ZstdBinding {
 
     static long freeDDict(@NotNull MemorySegment dict) {
         try {
-            return (long) ZSTD_freeDDict.invokeExact(dict);
+            return (long) zstd_java_freeDDict.invokeExact(dict);
         } catch (Throwable t) {
-            throw new AssertionError("Call to ZSTD_freeDDict failed", t);
+            throw new AssertionError("Call to zstd_java_freeDDict failed", t);
         }
     }
 }
