@@ -133,6 +133,7 @@ E1: return size;
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_getDictIdFromFrame
   (JNIEnv *env, jclass obj, jbyteArray src) {
     unsigned dict_id = 0;
+    if (src == NULL) return (jlong) dict_id;
     jsize src_size = (*env)->GetArrayLength(env, src);
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
@@ -165,6 +166,7 @@ E1: return (jlong) dict_id;
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_getDictIdFromDict
   (JNIEnv *env, jclass obj, jbyteArray src) {
     unsigned dict_id = 0;
+    if (src == NULL) return (jlong) dict_id;
     jsize src_size = (*env)->GetArrayLength(env, src);
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
