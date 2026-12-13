@@ -71,7 +71,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_decompressedSize0
   (JNIEnv *env, jclass obj, jbyteArray src, jint offset, jint limit, jboolean magicless) {
     size_t size = -ZSTD_error_memory_allocation;
     jsize src_len = (*env)->GetArrayLength(env, src);
-    if (offset < 0 || limit < 0 || offset > src_len - limit) return -ZSTD_error_GENERIC;
+    if (offset < 0 || limit < 0 || offset > src_len - limit) return 0;
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
     size = JNI_ZSTD_decompressedSize(((char *) src_buff) + offset, (size_t) limit, magicless);
