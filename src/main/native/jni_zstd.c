@@ -70,6 +70,8 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_decompressUnsafe
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_decompressedSize0
   (JNIEnv *env, jclass obj, jbyteArray src, jint offset, jint limit, jboolean magicless) {
     size_t size = -ZSTD_error_memory_allocation;
+    jsize src_len = (*env)->GetArrayLength(env, src);
+    if (offset < 0 || limit < 0 || offset > src_len - limit) return -ZSTD_error_GENERIC;
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
     size = JNI_ZSTD_decompressedSize(((char *) src_buff) + offset, (size_t) limit, magicless);
@@ -86,6 +88,8 @@ E1: return size;
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_getFrameContentSize0
   (JNIEnv *env, jclass obj, jbyteArray src, jint offset, jint limit, jboolean magicless) {
     size_t size = -ZSTD_error_memory_allocation;
+    jsize src_len = (*env)->GetArrayLength(env, src);
+    if (offset < 0 || limit < 0 || offset > src_len - limit) return -ZSTD_error_GENERIC;
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
     size = JNI_ZSTD_decompressedSize(((char *) src_buff) + offset, (size_t) limit, magicless);
@@ -101,6 +105,8 @@ E1: return size;
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_findFrameCompressedSize0
   (JNIEnv *env, jclass obj, jbyteArray src, jint offset, jint limit) {
     size_t size = -ZSTD_error_memory_allocation;
+    jsize src_len = (*env)->GetArrayLength(env, src);
+    if (offset < 0 || limit < 0 || offset > src_len - limit) return -ZSTD_error_GENERIC;
     void *src_buff = (*env)->GetPrimitiveArrayCritical(env, src, NULL);
     if (src_buff == NULL) goto E1;
     size = ZSTD_findFrameCompressedSize(((char *) src_buff) + offset, (size_t) limit);
@@ -181,6 +187,8 @@ E1: return (jlong) dict_id;
 JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_Zstd_getDictIdFromDictDirect
 (JNIEnv *env, jclass obj, jobject src, jint offset, jint src_size) {
     unsigned dict_id = 0;
+    jsize src_cap = (*env)->GetDirectBufferCapacity(env, src);
+    if (offset < 0 || src_size < 0 || offset > src_cap - src_size) goto E1;
     char *src_buff = (char*)(*env)->GetDirectBufferAddress(env, src);
     if (src_buff == NULL) goto E1;
     dict_id = ZSTD_getDictID_fromDict(src_buff + offset, (size_t) src_size);
