@@ -613,6 +613,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdCompressCtx_compressByteA
     size_t size = -ZSTD_error_memory_allocation;
 
     if (0 > dst_offset) return -ZSTD_error_dstSize_tooSmall;
+    if (0 > dst_size) return -ZSTD_error_dstSize_tooSmall;
     if (0 > src_offset) return -ZSTD_error_srcSize_wrong;
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
@@ -916,6 +917,7 @@ JNIEXPORT jlong JNICALL Java_com_github_luben_zstd_ZstdDecompressCtx_decompressB
     size_t size = -ZSTD_error_memory_allocation;
 
     if (0 > dst_offset) return -ZSTD_error_dstSize_tooSmall;
+    if (0 > dst_size) return -ZSTD_error_dstSize_tooSmall;
     if (0 > src_offset) return -ZSTD_error_srcSize_wrong;
     if (0 > src_size) return -ZSTD_error_srcSize_wrong;
 
