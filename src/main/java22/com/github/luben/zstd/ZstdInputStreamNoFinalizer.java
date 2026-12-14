@@ -379,9 +379,11 @@ public class ZstdInputStreamNoFinalizer extends FilterInputStream {
         ByteBuffer buf = Zstd.getArrayBackedBuffer(bufferPool, bufferLen);
         long toSkip = numBytes;
         try {
-            byte data[] = buf.array();
+            byte[] bufArray = buf.array();
+            int bufOffset = buf.arrayOffset() + buf.position();
+            int bufLength = buf.remaining();
             while (toSkip > 0) {
-                int read = read(data, 0, (int) Math.min((long) bufferLen, toSkip));
+                int read = read(bufArray, bufOffset, (int) Math.min((long) bufLength, toSkip));
                 if (read < 0) {
                     break;
                 }
