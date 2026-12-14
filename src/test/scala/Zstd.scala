@@ -296,96 +296,6 @@ class ZstdSpec extends AnyFlatSpec with ScalaCheckPropertyChecks {
     }
   }
 
-  "ZstdInputStream" should s"should round-trip compression/decompression with BufferPool that returns buffers with arrayOffset() != 0" in {
-    forAll { input: Array[Byte] =>
-      val bufferPool = new BufferPool {
-        override def get(capacity: Int): ByteBuffer = {
-          // expose a slice of this buffer
-          ByteBuffer.allocate(capacity + 10).position(10).slice()
-        }
-
-        override def release(buffer: ByteBuffer): Unit = {
-          // pass
-        }
-      }
-      val size  = input.length
-      val os    = new ByteArrayOutputStream(Zstd.compressBound(size.toLong).toInt)
-      val zos   = new ZstdOutputStream(os, bufferPool).setCloseFrameOnFlush(false)
-      val block = 128 * 1024
-      var ptr   = 0
-      while (ptr < size) {
-        val chunk = if (size - ptr > block) block else size - ptr
-        zos.write(input, ptr, chunk)
-        ptr += chunk
-      }
-      zos.close
-      val compressed = os.toByteArray
-      // now decompress
-      val is    = new ByteArrayInputStream(compressed)
-      val zis   = new ZstdInputStream(is, bufferPool)
-      val output= Array.fill[Byte](size)(0)
-      ptr       = 0
-
-      while (ptr < size) {
-        val chunk = if (size - ptr > block) block else size - ptr
-        zis.read(output, ptr, chunk)
-        ptr += chunk
-      }
-      zis.close
-      if (input.toSeq != output.toSeq) {
-        println(s"AT SIZE $size")
-        println(input.toSeq + "!=" + output.toSeq)
-        println("COMPRESSED: " + compressed.toSeq)
-      }
-      input.toSeq == output.toSeq
-    }
-  }
-
-  "ZstdInputStream" should s"should round-trip compression/decompression with BufferPool that returns buffers with position() != 0" in {
-    forAll { input: Array[Byte] =>
-      val bufferPool = new BufferPool {
-        override def get(capacity: Int): ByteBuffer = {
-          // expose the middle of this buffer
-          ByteBuffer.allocate(capacity + 20).position(10).limit(capacity + 10)
-        }
-
-        override def release(buffer: ByteBuffer): Unit = {
-          // pass
-        }
-      }
-      val size  = input.length
-      val os    = new ByteArrayOutputStream(Zstd.compressBound(size.toLong).toInt)
-      val zos   = new ZstdOutputStream(os, bufferPool).setCloseFrameOnFlush(false)
-      val block = 128 * 1024
-      var ptr   = 0
-      while (ptr < size) {
-        val chunk = if (size - ptr > block) block else size - ptr
-        zos.write(input, ptr, chunk)
-        ptr += chunk
-      }
-      zos.close
-      val compressed = os.toByteArray
-      // now decompress
-      val is    = new ByteArrayInputStream(compressed)
-      val zis   = new ZstdInputStream(is, bufferPool)
-      val output= Array.fill[Byte](size)(0)
-      ptr       = 0
-
-      while (ptr < size) {
-        val chunk = if (size - ptr > block) block else size - ptr
-        zis.read(output, ptr, chunk)
-        ptr += chunk
-      }
-      zis.close
-      if (input.toSeq != output.toSeq) {
-        println(s"AT SIZE $size")
-        println(input.toSeq + "!=" + output.toSeq)
-        println("COMPRESSED: " + compressed.toSeq)
-      }
-      input.toSeq == output.toSeq
-    }
-  }
-
   for (direct <- List(false, true)) {
     "buffer decompression streams" should s"reject a read-only target without consuming input (direct=$direct)" in {
       val input = "read-only destination".getBytes("UTF-8")
@@ -1565,6 +1475,74 @@ class ZstdSpec extends AnyFlatSpec with ScalaCheckPropertyChecks {
       Zstd.getArrayBackedBuffer(badBufferPool, 10)
     }
     badBufferPoolLatch.await();
+  }
+
+  class PositionLimitBufferPool extends BufferPool {
+    override def get(capacity: Int): ByteBuffer = {
+      // expose the middle of this buffer
+      val bytes = Array.fill[Byte](capacity + 20)(42)
+      ByteBuffer.wrap(bytes).position(10).limit(capacity + 10)
+    }
+
+    override def release(buffer: ByteBuffer): Unit = {
+      // check that the regions before the position and after the limit were not touched
+      val a = buffer.array()
+      val aOffset = buffer.arrayOffset()
+      val start = aOffset + buffer.position()
+      val end = aOffset + buffer.limit()
+      for (i <- 0 until a.length) {
+        if (!(start <= i && i < end) && a(i) != 42) {
+          throw new IllegalArgumentException("mangled buffer")
+        }
+      }
+    }
+  }
+
+  class ArrayOffsetBufferPool extends PositionLimitBufferPool {
+    override def get(capacity: Int): ByteBuffer = {
+      // this locks down arrayOffset() and capacity()
+      super.get(capacity).slice()
+    }
+  }
+
+  for (bufferPool <- List(NoPool.INSTANCE, RecyclingBufferPool.INSTANCE, new PositionLimitBufferPool(), new ArrayOffsetBufferPool())) {
+    "ZstdInputStream" should s"should round-trip compression/decompression with ${bufferPool.getClass.getSimpleName}" in {
+      forAll { input: Array[Byte] =>
+        val size  = input.length
+        val os    = new ByteArrayOutputStream(Zstd.compressBound(size.toLong).toInt)
+        val zos   = new ZstdOutputStream(os, bufferPool).setCloseFrameOnFlush(false)
+        val block = 128 * 1024
+        var ptr   = 0
+        while (ptr < size) {
+          val chunk = if (size - ptr > block) block else size - ptr
+          zos.write(input, ptr, chunk)
+          ptr += chunk
+        }
+        zos.close
+        val compressed = os.toByteArray
+        // now decompress
+        val is    = new ByteArrayInputStream(compressed)
+        val zis   = new ZstdInputStream(is, bufferPool)
+        val output= Array.fill[Byte](size)(0)
+        ptr       = 0
+
+        while (ptr < size) {
+          val chunk = if (size - ptr > block) block else size - ptr
+          zis.read(output, ptr, chunk)
+          ptr += chunk
+        }
+        zis.close
+        if (input.toSeq != output.toSeq) {
+          println(s"AT SIZE $size")
+          println(input.toSeq + "!=" + output.toSeq)
+          println("COMPRESSED: " + compressed.toSeq)
+        }
+        // skip
+        val skipStream   = new ZstdInputStream(new ByteArrayInputStream(compressed), bufferPool)
+        assert(size == skipStream.skip(size))
+        assert(input.toSeq == output.toSeq)
+      }
+    }
   }
 
   "streaming compression and decompression" should "roundtrip" in {
