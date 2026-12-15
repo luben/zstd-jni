@@ -7,6 +7,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -87,6 +89,27 @@ public enum Native {
         });
     }
 
+    /* Not Class.getResourceAsStream: from a jar it reads through the JarFile that the JDK caches
+     * per jar URL and shares between all class loaders of that jar, and a URLClassLoader that has
+     * handed out such a stream closes that JarFile when it is closed (JDK-8205976), also while the
+     * library is being copied out of it below. Without caching the connection opens a JarFile of
+     * its own, closed together with the stream. The URL has to come from Native.class: on the
+     * module path the native directories are packages of this module, which its class loader
+     * does not expose. */
+    static @Nullable InputStream openStream(@Nullable URL url) {
+        if (url == null) {
+            return null;
+        }
+        try {
+            URLConnection connection = url.openConnection();
+            connection.setUseCaches(false);
+            return connection.getInputStream();
+        } catch (IOException e) {
+            // reported like a missing resource, as getResourceAsStream does
+            return null;
+        }
+    }
+
     public static synchronized void load() {
         String tempFolder = System.getProperty(tempFolderOverride);
         if (tempFolder == null) {
@@ -119,7 +142,7 @@ public enum Native {
             // ignore UnsatisfiedLinkError, and try other methods
         }
 
-        InputStream is = Native.class.getResourceAsStream(resourceName);
+        InputStream is = openStream(Native.class.getResource(resourceName));
         if (is == null) {
             UnsatisfiedLinkError err = new UnsatisfiedLinkError("Failed to open resource " + resourceName + " as stream:\n" + errorMsg);
             throw err;
