@@ -10,6 +10,7 @@
 #endif
 #include "zstd_errors.h"
 #include "zdict.h"
+#include <string.h>
 
 #if defined(_WIN32)
 #  define ZSTD_JAVA_API __declspec(dllexport)
@@ -360,8 +361,15 @@ ZSTD_JAVA_API ZSTD_DDict* zstd_java_createDDict(const void* dict, size_t dictSiz
 /* Trampolines for the libzstd/libzdict functions the FFM bindings call. Each has
  * the signature of the function it forwards to, under the zstd_java_ prefix. */
 
-ZSTD_JAVA_API size_t zstd_java_trainFromBuffer(void* dictBuffer, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples) {
-    return ZDICT_trainFromBuffer(dictBuffer, dictBufferCapacity, samplesBuffer, samplesSizes, nbSamples);
+/* Not a plain trampoline: ZDICT_trainFromBuffer() with a compressionLevel (0 means default),
+ * using its d=8, steps=4 fastCover setup, as jni_zdict.c does. */
+ZSTD_JAVA_API size_t zstd_java_trainFromBuffer(void* dictBuffer, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples, int compressionLevel) {
+    ZDICT_fastCover_params_t params;
+    memset(&params, 0, sizeof(params));
+    params.d = 8;
+    params.steps = 4;
+    params.zParams.compressionLevel = compressionLevel;
+    return ZDICT_optimizeTrainFromBuffer_fastCover(dictBuffer, dictBufferCapacity, samplesBuffer, samplesSizes, nbSamples, &params);
 }
 
 ZSTD_JAVA_API size_t zstd_java_trainFromBuffer_legacy(void* dictBuffer, size_t dictBufferCapacity, const void* samplesBuffer, const size_t* samplesSizes, unsigned nbSamples, ZDICT_legacy_params_t parameters) {
