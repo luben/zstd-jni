@@ -43,6 +43,34 @@ class ZstdDictSpec extends AnyFlatSpec {
     }
   }
 
+  for (legacy <- List(true, false)) {
+    "Zstd" should s"train dictionaries for the requested compression level with legacy $legacy" in {
+      val samples = source.sliding(1024, 1024).take(1024).map(_.toArray).toArray
+      val flat = ByteBuffer.allocateDirect(samples.map(_.length).sum)
+      samples.foreach(flat.put)
+      def heap(level: Option[Int]): Array[Byte] = {
+        val dict = new Array[Byte](32 * 1024)
+        val size = level.fold(Zstd.trainFromBuffer(samples, dict, legacy))(Zstd.trainFromBuffer(samples, dict, legacy, _))
+        assert(!Zstd.isError(size))
+        dict.take(size.toInt)
+      }
+      def direct(level: Int): Array[Byte] = {
+        val dict = ByteBuffer.allocateDirect(32 * 1024)
+        val size = Zstd.trainFromBufferDirect(flat, samples.map(_.length), dict, legacy, level)
+        assert(!Zstd.isError(size))
+        val out = new Array[Byte](size.toInt)
+        dict.get(out)
+        out
+      }
+      val default = heap(None)
+      // Training is deterministic (the dictID is a content hash), so dictionaries compare exactly.
+      assert(heap(Some(0)).toSeq == default.toSeq)
+      assert(direct(0).toSeq == default.toSeq)
+      assert(heap(Some(19)).toSeq == direct(19).toSeq)
+      assert(heap(Some(19)).toSeq != default.toSeq)
+    }
+  }
+
   val input = source.toArray
   val legacyS = List(true, false)
   val levels = List(1)

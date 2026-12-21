@@ -618,13 +618,13 @@ final class ZstdBinding {
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T),
                     MethodType.methodType(long.class, MemorySegment.class, long.class, MemorySegment.class, long.class));
     // Training may run for a long time: use ordinary calls with native buffers.
-    // This fork's default trainer has a sixth argument, compressionLevel.
+    // zstd_java_trainFromBuffer has a sixth argument, compressionLevel (see ffm_zstd.c).
     private static final MethodHandle zstd_java_trainFromBuffer =
             downcall("zstd_java_trainFromBuffer",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T,
-                            ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT),
+                            ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT),
                     MethodType.methodType(long.class, MemorySegment.class, long.class,
-                            MemorySegment.class, MemorySegment.class, int.class));
+                            MemorySegment.class, MemorySegment.class, int.class, int.class));
     private static final MethodHandle zstd_java_trainFromBuffer_legacy =
             downcall("zstd_java_trainFromBuffer_legacy",
                     FunctionDescriptor.of(C_SIZE_T, ValueLayout.ADDRESS, C_SIZE_T,
@@ -726,10 +726,11 @@ final class ZstdBinding {
     }
 
     static long trainDictionary(Arena arena, MemorySegment dst, MemorySegment samples,
-                                MemorySegment sizes, int count, boolean legacy) {
+                                MemorySegment sizes, int count, boolean legacy, int level) {
         MemorySegment params = MemorySegment.NULL;
         if (legacy) {
             params = arena.allocate(ZDICT_LEGACY_PARAMS); // Zero initialized, as in JNI.
+            params.set(ValueLayout.JAVA_INT, LEGACY_COMPRESSION_LEVEL, level);
         }
         try {
             if (legacy) {
@@ -737,7 +738,7 @@ final class ZstdBinding {
                         dst, dst.byteSize(), samples, sizes, count, params);
             }
             return (long) zstd_java_trainFromBuffer.invokeExact(
-                    dst, dst.byteSize(), samples, sizes, count);
+                    dst, dst.byteSize(), samples, sizes, count, level);
         } catch (Throwable t) {
             throw new AssertionError("Call to dictionary trainer failed", t);
         }
