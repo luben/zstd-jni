@@ -16,9 +16,12 @@ public class ZstdDecompressCtx implements Closeable {
     }
 
     private long nativePtr = 0;
-    // Note: keeps a reference to the dictionary so it's not garbage collected
-    @Nullable
-    private ZstdDictDecompress decompression_dict = null;
+
+    @NotNull
+    private final Resources resources;
+
+    @NotNull
+    private final Runnable cleanable;
 
     private static native long init();
 
@@ -27,24 +30,31 @@ public class ZstdDecompressCtx implements Closeable {
     /**
      * Create a context for faster compress operations
      * One such context is required for each thread - put this in a ThreadLocal.
+     * On Java 9 and later a context that is not closed is freed some time after it becomes
+     * unreachable. Call close() to free it at once.
      */
     public ZstdDecompressCtx() {
+        this(true);
+    }
+
+    /**
+     * @param freeWhenUnreachable false for the one-shot methods in Zstd, which close the context in
+     *                            a finally block: registering with the cleaner takes a lock that all
+     *                            threads share
+     */
+    ZstdDecompressCtx(boolean freeWhenUnreachable) {
         nativePtr = init();
         if (0 == nativePtr) {
             throw new IllegalStateException("ZSTD_createDeCompressCtx failed");
         }
+        resources = new Resources(nativePtr);
+        cleanable = freeWhenUnreachable ? MemoryCleaner.register(this, resources) : resources;
     }
 
     @Override
     public synchronized void close() {
-        if (nativePtr != 0) {
-            free(nativePtr);
-            nativePtr = 0;
-        }
-        if (decompression_dict != null) {
-            decompression_dict.releaseSharedLock();
-            decompression_dict = null;
-        }
+        nativePtr = 0;
+        cleanable.run();
     }
 
     /**
@@ -95,11 +105,8 @@ public class ZstdDecompressCtx implements Closeable {
             }
             throw new ZstdException(result);
         }
-        if (decompression_dict != null) {
-            decompression_dict.releaseSharedLock();
-        }
         // keep a reference to the dictionary so it's not garbage collected
-        decompression_dict = dict;
+        resources.setDict(dict);
         return this;
     }
 
@@ -129,10 +136,7 @@ public class ZstdDecompressCtx implements Closeable {
         if (Zstd.isError(result)) {
             throw new ZstdException(result);
         }
-        if (decompression_dict != null) {
-            decompression_dict.releaseSharedLock();
-            decompression_dict = null;
-        }
+        resources.setDict(null);
         return this;
     }
 
@@ -148,10 +152,7 @@ public class ZstdDecompressCtx implements Closeable {
         if (Zstd.isError(result)) {
             throw new ZstdException(result);
         }
-        if (decompression_dict != null) {
-            decompression_dict.releaseSharedLock();
-            decompression_dict = null;
-        }
+        resources.setDict(null);
     }
 
     private static native long reset0(long nativePtr);
@@ -461,6 +462,42 @@ public class ZstdDecompressCtx implements Closeable {
             return Arrays.copyOfRange(dst, 0, size);
         } else {
             return dst;
+        }
+    }
+
+    /* What close() frees, kept apart because the cleaning action must not refer to the context.
+     * The methods are synchronized so that the cleaner thread sees the dictionary set after
+     * registration. Every context method that uses the pointer must stay synchronized: a locked
+     * object cannot be reclaimed (see Reference.reachabilityFence), so the cleaner cannot free
+     * the pointer during a native call. */
+    private static final class Resources implements Runnable {
+
+        private long ptr;
+
+        @Nullable
+        private ZstdDictDecompress decompression_dict = null;
+
+        Resources(long ptr) {
+            this.ptr = ptr;
+        }
+
+        /**
+         * Takes over the shared lock the caller holds on {@code dict} and releases the previous one.
+         */
+        synchronized void setDict(@Nullable ZstdDictDecompress dict) {
+            if (decompression_dict != null) {
+                decompression_dict.releaseSharedLock();
+            }
+            decompression_dict = dict;
+        }
+
+        @Override
+        public synchronized void run() {
+            if (ptr != 0) {
+                free(ptr);
+                ptr = 0;
+            }
+            setDict(null);
         }
     }
 }

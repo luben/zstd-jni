@@ -75,7 +75,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compress(byte @NotNull [] dst, byte @NotNull [] src, int level, boolean checksumFlag) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.setChecksum(checksumFlag);
@@ -121,7 +121,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressByteArray(byte @NotNull [] dst, int dstOffset, int dstSize, byte @NotNull [] src, int srcOffset, int srcSize, int level, boolean checksumFlag) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.setChecksum(checksumFlag);
@@ -171,7 +171,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressDirectByteBuffer(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, int level, boolean checksumFlag) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.setChecksum(checksumFlag);
@@ -258,7 +258,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressUsingDict (byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.loadDict(dict);
@@ -285,7 +285,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressUsingDict (byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.loadDict(dict);
@@ -314,7 +314,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressDirectByteBufferUsingDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.loadDict(dict);
@@ -341,7 +341,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -367,7 +367,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -378,7 +378,7 @@ public class Zstd {
     }
 
     public static long compress(byte @NotNull [] dst, byte @NotNull [] src, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -406,7 +406,7 @@ public class Zstd {
      *          it fails (which can be tested using ZSTD_isError())
      */
     public static long compressDirectByteBufferFastDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -428,7 +428,7 @@ public class Zstd {
      *
      */
     public static long decompress(byte @NotNull [] dst, byte @NotNull [] src) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return (long) ctx.decompress(dst, src);
         } finally {
@@ -437,7 +437,7 @@ public class Zstd {
     }
 
     public static int decompress(byte @NotNull [] dst, @NotNull ByteBuffer srcBuf) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(dst, srcBuf);
         } finally {
@@ -461,7 +461,7 @@ public class Zstd {
      *
      */
     public static long decompressByteArray(byte @NotNull [] dst, int dstOffset, int dstSize, byte @NotNull [] src, int srcOffset, int srcSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return (long) ctx.decompressByteArray(dst, dstOffset, dstSize, src, srcOffset, srcSize);
         } finally {
@@ -486,7 +486,7 @@ public class Zstd {
      *
      */
     public static long decompressDirectByteBuffer(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return (long) ctx.decompressDirectByteBuffer(dst, dstOffset, dstSize, src, srcOffset, srcSize);
         } finally {
@@ -526,7 +526,7 @@ public class Zstd {
      *
      */
     public static long decompressUsingDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, byte @NotNull [] dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return (long) ctx.decompressByteArray(dst, dstOffset, dst.length - dstOffset, src, srcOffset, length);
@@ -552,7 +552,7 @@ public class Zstd {
      *
      */
     public static long decompressDirectByteBufferUsingDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, byte @NotNull [] dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return (long) ctx.decompressDirectByteBuffer(dst, dstOffset, dstSize, src, srcOffset, srcSize);
@@ -577,7 +577,7 @@ public class Zstd {
      *
      */
     public static long decompressFastDict(byte @NotNull [] dst, int dstOffset, byte @NotNull [] src, int srcOffset, int length, @NotNull ZstdDictDecompress dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return (long) ctx.decompressByteArray(dst, dstOffset, dst.length - dstOffset, src, srcOffset, length);
@@ -603,7 +603,7 @@ public class Zstd {
      *
      */
     public static long decompressDirectByteBufferFastDict(@NotNull ByteBuffer dst, int dstOffset, int dstSize, @NotNull ByteBuffer src, int srcOffset, int srcSize, @NotNull ZstdDictDecompress dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return (long) ctx.decompressDirectByteBuffer(dst, dstOffset, dstSize, src, srcOffset, srcSize);
@@ -1158,7 +1158,7 @@ public class Zstd {
      * @return byte array with the compressed data
      */
     public static byte @NotNull [] compress(byte @NotNull [] src, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             return ctx.compress(src);
@@ -1208,7 +1208,7 @@ public class Zstd {
      * @return the size of the compressed data
      */
     public static int compress(@NotNull ByteBuffer dstBuf, @NotNull ByteBuffer srcBuf, int level, boolean checksumFlag) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             ctx.setChecksum(checksumFlag);
@@ -1260,7 +1260,7 @@ public class Zstd {
      * @return A newly allocated direct ByteBuffer containing the compressed data.
      */
     public static @NotNull ByteBuffer compress(@NotNull ByteBuffer srcBuf, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.setLevel(level);
             return ctx.compress(srcBuf);
@@ -1277,7 +1277,7 @@ public class Zstd {
      * @return byte array with the compressed data
      */
     public static byte @NotNull [] compress(byte @NotNull [] src, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -1308,7 +1308,7 @@ public class Zstd {
      */
 
     public static byte @NotNull [] compressUsingDict(byte @NotNull [] src, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(level);
@@ -1350,7 +1350,7 @@ public class Zstd {
      * @return  the number of bytes written into buffer 'dstBuff'
      */
     public static int compress(@NotNull ByteBuffer dstBuff, @NotNull ByteBuffer srcBuff, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(level);
@@ -1373,7 +1373,7 @@ public class Zstd {
      * @return  compressed direct byte buffer
      */
     public static @NotNull ByteBuffer compress(@NotNull ByteBuffer srcBuff, byte @NotNull [] dict, int level) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(level);
@@ -1396,7 +1396,7 @@ public class Zstd {
      * @return  the number of bytes written into buffer 'dstBuff'
      */
     public static int compress(@NotNull ByteBuffer dstBuff, @NotNull ByteBuffer srcBuff, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -1418,7 +1418,7 @@ public class Zstd {
      * @return  compressed direct byte buffer
      */
     public static @NotNull ByteBuffer compress(@NotNull ByteBuffer srcBuff, @NotNull ZstdDictCompress dict) {
-        ZstdCompressCtx ctx = new ZstdCompressCtx();
+        ZstdCompressCtx ctx = new ZstdCompressCtx(false);
         try {
             ctx.loadDict(dict);
             ctx.setLevel(dict.level());
@@ -1438,7 +1438,7 @@ public class Zstd {
      * @return byte array with the decompressed data
      */
     public static byte @NotNull [] decompress(byte @NotNull [] src, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(src, originalSize);
         } finally {
@@ -1523,7 +1523,7 @@ public class Zstd {
      * @return byte array with the decompressed data
      */
     public static byte @NotNull [] decompressFrame(byte @NotNull [] src, int srcOffset, int srcSize, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(src, srcOffset, srcSize, originalSize);
         } finally {
@@ -1587,7 +1587,7 @@ public class Zstd {
      * @return the size of the decompressed data.
      */
     public static int decompress(@NotNull ByteBuffer dstBuf, @NotNull ByteBuffer srcBuf) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(dstBuf, srcBuf);
         } finally {
@@ -1596,7 +1596,7 @@ public class Zstd {
     }
 
     public static int decompress(@NotNull ByteBuffer dstBuf, byte @NotNull [] src) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(dstBuf, src);
         } finally {
@@ -1619,7 +1619,7 @@ public class Zstd {
      *          the destination ByteBuffer.
      */
     public static @NotNull ByteBuffer decompress(@NotNull ByteBuffer srcBuf, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             return ctx.decompress(srcBuf, originalSize);
         } finally {
@@ -1636,7 +1636,7 @@ public class Zstd {
      * @return byte array with the decompressed data
      */
     public static byte @NotNull [] decompress(byte @NotNull [] src, @NotNull ZstdDictDecompress dict, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(src, originalSize);
@@ -1678,7 +1678,7 @@ public class Zstd {
      * @return byte array with the decompressed data
      */
     public static byte @NotNull [] decompress(byte @NotNull [] src, byte @NotNull [] dict, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(src, originalSize);
@@ -1736,7 +1736,7 @@ public class Zstd {
      * @return the size of the decompressed data.
      */
     public static int decompress(@NotNull ByteBuffer dstBuff, @NotNull ByteBuffer srcBuff, byte @NotNull [] dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(dstBuff, srcBuff);
@@ -1761,7 +1761,7 @@ public class Zstd {
      *          the destination ByteBuffer.
      */
     public static @NotNull ByteBuffer decompress(@NotNull ByteBuffer srcBuff, byte @NotNull [] dict, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(srcBuff, originalSize);
@@ -1789,7 +1789,7 @@ public class Zstd {
      * @return the size of the decompressed data.
      */
     public static int decompress(@NotNull ByteBuffer dstBuff, @NotNull ByteBuffer srcBuff, @NotNull ZstdDictDecompress dict) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(dstBuff, srcBuff);
@@ -1814,7 +1814,7 @@ public class Zstd {
      *          the destination ByteBuffer.
      */
     public static @NotNull ByteBuffer decompress(@NotNull ByteBuffer srcBuff, @NotNull ZstdDictDecompress dict, int originalSize) {
-        ZstdDecompressCtx ctx = new ZstdDecompressCtx();
+        ZstdDecompressCtx ctx = new ZstdDecompressCtx(false);
         try {
             ctx.loadDict(dict);
             return ctx.decompress(srcBuff, originalSize);
