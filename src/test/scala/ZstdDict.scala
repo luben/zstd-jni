@@ -4,6 +4,7 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 import java.io._
 import java.nio._
+import java.util.concurrent.atomic.AtomicInteger
 import scala.io._
 import scala.util.Using
 
@@ -579,5 +580,57 @@ class ZstdDictSpec extends AnyFlatSpec {
     Using.resource(new ZstdDecompressCtx()) { ctx =>
       intercept[NullPointerException] { ctx.loadDict(plainRawDict, null: ZstdDictContentType) }
     }
+  }
+
+  // Only the META-INF/versions/9 copy of MemoryCleaner has a Cleaner, and only JDK 9+ loads it, from the jar.
+  def assumeCleaner(): Unit =
+    if (!classOf[MemoryCleaner].getDeclaredFields.exists(_.getType.getName == "java.lang.ref.Cleaner"))
+      cancel("The base MemoryCleaner frees contexts only on close")
+
+  def awaitCleaned(cleaned: => Boolean): Unit = {
+    val deadline = System.nanoTime() + 10L * 1000 * 1000 * 1000
+    while (!cleaned) {
+      if (System.nanoTime() > deadline) fail("the dropped contexts were not cleaned")
+      System.gc()
+      Thread.sleep(10)
+    }
+  }
+
+  // A dictionary cannot be closed while a context holds it.
+  def closed(dict: Closeable): Boolean =
+    try { dict.close(); true } catch { case _: IllegalStateException => false }
+
+  "ZstdCompressCtx" should "release its dictionary when dropped without close" in {
+    assumeCleaner()
+    val cdict = new ZstdDictCompress(trainedDict, 3)
+    for (_ <- 1 to 1000) new ZstdCompressCtx().loadDict(cdict)
+    awaitCleaned(closed(cdict))
+  }
+
+  it should "free its sequence producer state once, whether closed or dropped" in {
+    assumeCleaner()
+    val freed = new AtomicInteger
+    // A null function pointer leaves libzstd's own match finder in place.
+    val producer = new SequenceProducer {
+      def getFunctionPointer: Long = 0
+      def createState: Long = 1
+      def freeState(state: Long): Unit = freed.incrementAndGet()
+    }
+    for (i <- 1 to 1000) {
+      val ctx = new ZstdCompressCtx().registerSequenceProducer(producer)
+      if (i % 2 == 0) ctx.close()
+    }
+    awaitCleaned(freed.get == 1000)
+    // One more GC: the cleaner must not free a closed context again.
+    System.gc()
+    Thread.sleep(100)
+    assert(freed.get == 1000)
+  }
+
+  "ZstdDecompressCtx" should "release its dictionary when dropped without close" in {
+    assumeCleaner()
+    val ddict = new ZstdDictDecompress(trainedDict)
+    for (_ <- 1 to 1000) new ZstdDecompressCtx().loadDict(ddict)
+    awaitCleaned(closed(ddict))
   }
 }

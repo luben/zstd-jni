@@ -157,22 +157,23 @@ Compile / sourceGenerators += Def.task {
   Seq(file)
 }
 
-// Multi-Release dispatch is a jar feature, so `test` only ever runs the JNI classes: a
+// Multi-Release dispatch is a jar feature, so `test` only ever runs the base classes: a
 // directory root resolves com/github/luben/zstd/Foo.class, never the META-INF copy next
-// to it. The jar is where the FFM classes get tested (`testFromJar`) and validated
+// to it. The jar is where the versioned classes get tested (`testFromJar`) and validated
 // (`verifyMultiRelease`); compiling them here just fails a broken source locally.
-// (Off `Test / test`, not `compile` - `ffmCompile` already depends on `Compile / compile`.)
-Test / test := (Test / test).dependsOn(ffmCompile).value
+// (Off `Test / test`, not `compile` - both tasks already depend on `Compile / compile`.)
+Test / test := (Test / test).dependsOn(cleanerCompile, ffmCompile).value
 
-// The FFM sources are not in unmanagedSourceDirectories - the base compile is
-// `--release 8` and would reject java.lang.foreign - so the sources jar gets them here,
-// under META-INF/versions to mirror the class layout and avoid colliding at the root.
-Compile / packageSrc / mappings ++= {
-  val dir = ffmSourceDir.value
-  (dir ** "*.java").get.pair(Path.relativeTo(dir)).map { case (f, rel) =>
-    f -> s"META-INF/versions/$ffmRelease/${rel.replace(java.io.File.separatorChar, '/')}"
+// The versioned sources are not in unmanagedSourceDirectories - the base compile is
+// `--release 8` and would reject java.lang.ref.Cleaner and java.lang.foreign - so the
+// sources jar gets them here, under META-INF/versions to mirror the class layout and
+// avoid colliding at the root.
+Compile / packageSrc / mappings ++= Seq(cleanerRelease -> cleanerSourceDir.value, ffmRelease -> ffmSourceDir.value)
+  .flatMap { case (release, dir) =>
+    (dir ** "*.java").get.pair(Path.relativeTo(dir)).map { case (f, rel) =>
+      f -> s"META-INF/versions/$release/${rel.replace(java.io.File.separatorChar, '/')}"
+    }
   }
-}
 
 // Sonatype
 import xerial.sbt.Sonatype.sonatypeCentralHost
@@ -349,7 +350,7 @@ jacocoReportSettings := JacocoReportSettings(
 // CoverageBuilder fails with "Can't add different class with same name". Filters match the
 // path relative to classDirectory with separators as dots. Right on the merits too: `sbt
 // jacoco` exercises the JNI path, so those copies would only add 0%-covered duplicates.
-val versionedClasses = s"META-INF.versions.$ffmRelease.*"
+val versionedClasses = "META-INF.versions.*"
 jacocoExcludes := Seq(versionedClasses)
 jacocoInstrumentationExcludes := Seq("module-info", versionedClasses)
 
@@ -503,18 +504,19 @@ val classifiedConfigs = Seq(
   Win_x86, Win_amd64, Win_aarch64, Cloud
 )
 
-// ffmCompile (META-INF/versions/22) write into
+// cleanerCompile (META-INF/versions/9) and ffmCompile (META-INF/versions/22) write into
 // target/classes without going through `compile`. `mappings` is what reads that directory
 // and, as a *sibling* of packageBin, is free to run first - and sbt drops a mapping whose
 // source file is missing without a word, so the jar comes out quietly incomplete. Hence the
 // edge on `mappings`, not `packageBin`. The classified configs need it too: their `classes`
 // list is a lazy val snapshotting target/classes the first time any config forces it.
 (Compile +: classifiedConfigs).flatMap(c => Seq(
-  c / packageBin / mappings := (c / packageBin / mappings).dependsOn(ffmCompile).value,
+  c / packageBin / mappings := (c / packageBin / mappings).dependsOn(cleanerCompile, ffmCompile).value,
   c / packageBin := {
     val jar = (c / packageBin).value
-    verifyMultiRelease(jar, streams.value.log)
-    verifyModuleDescriptor(jar, streams.value.log)
+    val log = streams.value.log
+    versionedReleases.foreach(verifyMultiRelease(jar, _, log))
+    verifyModuleDescriptor(jar, log)
     jar
   }
 )) ++
@@ -528,6 +530,28 @@ lazy val packageClassified = taskKey[Seq[File]]("Package every classified jar")
 packageClassified := packageBin.all(
   ScopeFilter(configurations = inConfigurations(classifiedConfigs: _*))
 ).value
+
+// =========== CLEANER SUPPORT ===========
+
+// java.lang.ref.Cleaner is Java 9+, so MemoryCleaner has a do-nothing copy in the base and
+// one built on Cleaner in META-INF/versions/9. Every JDK from 9 on loads the latter - 22+
+// too, as versions/22 has no copy of it.
+lazy val cleanerRelease = "9"
+
+lazy val cleanerSourceDir = settingKey[File]("Source directory of the JDK 9+ (Cleaner) classes")
+lazy val cleanerCompile   = taskKey[Seq[File]](s"Compile the Cleaner sources into META-INF/versions/$cleanerRelease")
+
+cleanerSourceDir := (Compile / sourceDirectory).value / s"java$cleanerRelease"
+
+cleanerCompile := {
+  val baseClasses = (Compile / classDirectory).value
+  val _           = (Compile / compile).value
+  compileRelease(cleanerRelease, (cleanerSourceDir.value ** "*.java").get,
+    (Compile / dependencyClasspath).value.files :+ baseClasses,
+    baseClasses / "META-INF" / "versions" / cleanerRelease, streams.value.log)
+}
+
+lazy val versionedReleases = Seq(cleanerRelease, ffmRelease)
 
 // =========== FFM API SUPPORT ===========
 
@@ -570,24 +594,7 @@ ffmCompile := {
     IO.delete(out)
     Seq.empty[File]
   } else {
-    IO.delete(out)
-    IO.createDirectory(out)
-    val cp = (depCp :+ baseClasses).mkString(java.io.File.pathSeparator)
-    val args = Seq(
-      "--release", ffmRelease,
-      "-Xlint:unchecked",
-      "-classpath", cp,
-      "-d", out.getAbsolutePath
-    ) ++ sources.map(_.getAbsolutePath)
-    log.info(s"Compiling ${sources.size} FFM sources to $out ...")
-    val compiler = javax.tools.ToolProvider.getSystemJavaCompiler
-    if (compiler == null) sys.error("No system Java compiler available (a JRE rather than a JDK?)")
-    val err = new java.io.ByteArrayOutputStream
-    val rc  = compiler.run(null, null, err, args: _*)
-    val msg = err.toString("UTF-8")
-    if (msg.nonEmpty) log.info(msg)
-    if (rc != 0) sys.error(s"Compilation of the FFM sources failed (javac exit code $rc)")
-    (out ** "*.class").get
+    compileRelease(ffmRelease, sources, depCp :+ baseClasses, out, log)
   }
 }
 
@@ -625,7 +632,7 @@ testFromJar := {
   val testClasses = (Test / classDirectory).value
   if (!jar.isFile || (testClasses ** "*.class").get.isEmpty)
     sys.error(s"$jar or $testClasses is missing - run `sbt testFromJarSetup` first")
-  verifyMultiRelease(jar, log)
+  versionedReleases.foreach(verifyMultiRelease(jar, _, log))
 
   // Dependency jars plus the test classes, no product directory: com.github.luben.zstd has to
   // come out of the jar. Not a filtered `fullClasspath` - under sbt-jacoco that hands back
@@ -685,26 +692,46 @@ def featureVersion(javaBin: File): Int = {
   if (value.startsWith("1.")) value.substring(2).toInt else value.toInt
 }
 
+def compileRelease(release: String, sources: Seq[File], classpath: Seq[File], out: File, log: Logger): Seq[File] = {
+  IO.delete(out)
+  IO.createDirectory(out)
+  val args = Seq(
+    "--release", release,
+    "-Xlint:unchecked",
+    "-classpath", classpath.mkString(java.io.File.pathSeparator),
+    "-d", out.getAbsolutePath
+  ) ++ sources.map(_.getAbsolutePath)
+  log.info(s"Compiling ${sources.size} JDK $release sources to $out ...")
+  val compiler = javax.tools.ToolProvider.getSystemJavaCompiler
+  if (compiler == null) sys.error("No system Java compiler available (a JRE rather than a JDK?)")
+  val err = new java.io.ByteArrayOutputStream
+  val rc  = compiler.run(null, null, err, args: _*)
+  val msg = err.toString("UTF-8")
+  if (msg.nonEmpty) log.info(msg)
+  if (rc != 0) sys.error(s"Compilation of the JDK $release sources failed (javac exit code $rc)")
+  (out ** "*.class").get
+}
+
 // Three questions about the packaged jar, none of which a test run can answer - a jar
-// with no versioned classes resolves to the JNI copies and passes every test green:
+// with no versioned classes resolves to the base copies and passes every test green:
 //
-//   1. META-INF/versions/22 is not empty              entries()
-//   2. a JDK 22 loads those, not the jar-root copy    getJarEntry().getRealName()
-//   3. their public API matches that jar-root copy    javap --multi-release 8 vs 22
+//   1. META-INF/versions/N is not empty               entries()
+//   2. a JDK N loads those, not the jar-root copy     getJarEntry().getRealName()
+//   3. their public API matches that jar-root copy    javap --multi-release 8 vs N
 //
 // Is the JDK's own resolution, manifest attribute included - the same question a
 // consumer's class loader asks. Runs from packageBin, so every jar this build writes
 // is checked, published or not.
-def verifyMultiRelease(jar: File, log: Logger): Unit = {
+def verifyMultiRelease(jar: File, release: String, log: Logger): Unit = {
   import scala.collection.JavaConverters._
-  val prefix      = s"META-INF/versions/$ffmRelease/"
+  val prefix      = s"META-INF/versions/$release/"
   val baseRelease = "8"
 
-  // Below 22 `ffmCompile` skips and says so, so an empty jar is expected rather
-  // than broken. Everything that publishes builds on a current JDK.
-  if (!scala.util.Properties.isJavaAtLeast(ffmRelease)) {
+  // Below its release a tier's compile skips and says so, so an empty jar is expected
+  // rather than broken. Everything that publishes builds on a current JDK.
+  if (!scala.util.Properties.isJavaAtLeast(release)) {
     log.warn(s"${jar.getName}: built on JDK ${sys.props.getOrElse("java.version", "?")}, " +
-      s"so it carries no META-INF/versions/$ffmRelease and every runtime will get the JNI classes.")
+      s"so it carries no META-INF/versions/$release and every runtime will get the base classes.")
     return
   }
 
@@ -737,7 +764,7 @@ def verifyMultiRelease(jar: File, log: Logger): Unit = {
   def fqcnOf(entry: String): String = entry.stripSuffix(".class").replace('/', '.')
 
   val jf = new java.util.jar.JarFile(
-    jar, true, java.util.zip.ZipFile.OPEN_READ, java.lang.Runtime.Version.parse(ffmRelease))
+    jar, true, java.util.zip.ZipFile.OPEN_READ, java.lang.Runtime.Version.parse(release))
   try {
     // entries(), not getEntry: this handle resolves, so getEntry would report every
     // versioned class as having a base copy. module-info is the JDK's own business.
@@ -747,8 +774,8 @@ def verifyMultiRelease(jar: File, log: Logger): Unit = {
     val baseNames = classes.filterNot(_.startsWith("META-INF/versions/")).toSet
 
     if (versioned.isEmpty)
-      sys.error(s"${jar.getName} has no $prefix*.class entries, so JDK $ffmRelease+ would load the " +
-        "JNI implementation from the jar root. Was it packaged before ffmCompile ran?")
+      sys.error(s"${jar.getName} has no $prefix*.class entries, so JDK $release+ would load the " +
+        "base classes from the jar root. Was it packaged before cleanerCompile and ffmCompile ran?")
 
     val misdispatched = versioned.flatMap { name =>
       val got = Option(jf.getJarEntry(name)).map(_.getRealName)
@@ -767,26 +794,26 @@ def verifyMultiRelease(jar: File, log: Logger): Unit = {
     val drift = overrides.flatMap { name =>
       val fqcn = fqcnOf(name)
       val b    = api(baseRelease, fqcn)
-      val v    = api(ffmRelease, fqcn)
-      val diff = (b diff v).map("  base only: " + _) ++ (v diff b).map(s"  java$ffmRelease only: " + _)
+      val v    = api(release, fqcn)
+      val diff = (b diff v).map("  base only: " + _) ++ (v diff b).map(s"  java$release only: " + _)
       if (diff.isEmpty) None
-      else Some(s"$fqcn public API differs between the base and the JDK $ffmRelease version:\n" +
+      else Some(s"$fqcn public API differs between the base and the JDK $release version:\n" +
         diff.mkString("\n"))
     }
 
-    // ... but they must not be public either, or JDK 22+ would see a type no other
+    // ... but they must not be public either, or JDK N+ would see a type no other
     // runtime has - an API difference the comparison above cannot catch, since
     // there is no base class to compare with.
     val leaked = additions.map(fqcnOf)
-      .filter(fqcn => javapLines(ffmRelease, fqcn).headOption.exists(_.startsWith("public ")))
-      .map(fqcn => s"$fqcn exists only in the JDK $ffmRelease tree and is public; " +
+      .filter(fqcn => javapLines(release, fqcn).headOption.exists(_.startsWith("public ")))
+      .map(fqcn => s"$fqcn exists only in the JDK $release tree and is public; " +
         "versioned-only classes must be package-private.")
 
     val problems = drift ++ leaked
     if (problems.nonEmpty) sys.error(s"${jar.getName}:\n" + problems.mkString("\n\n"))
 
     log.info(s"Multi-Release check: ${jar.getName} - ${overrides.size} class(es) resolve to $prefix on " +
-      s"$ffmRelease and match the base public API" +
+      s"$release and match the base public API" +
       (if (additions.nonEmpty) s", ${additions.size} package-private helper class(es)" else "") + ".")
   } finally jf.close()
 }

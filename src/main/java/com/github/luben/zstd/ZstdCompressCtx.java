@@ -17,13 +17,11 @@ public class ZstdCompressCtx implements Closeable {
 
     private long nativePtr = 0;
 
-    @Nullable
-    private ZstdDictCompress compression_dict = null;
+    @NotNull
+    private final Resources resources;
 
-    @Nullable
-    private SequenceProducer seqprod = null;
-
-    private long seqprod_state = 0;
+    @NotNull
+    private final Runnable cleanable;
 
     private static native long init();
 
@@ -32,28 +30,31 @@ public class ZstdCompressCtx implements Closeable {
     /**
      * Create a context for faster compress operations
      * One such context is required for each thread - put this in a ThreadLocal.
+     * On Java 9 and later a context that is not closed is freed some time after it becomes
+     * unreachable. Call close() to free it at once.
      */
     public ZstdCompressCtx() {
+        this(true);
+    }
+
+    /**
+     * @param freeWhenUnreachable false for the one-shot methods in Zstd, which close the context in
+     *                            a finally block: registering with the cleaner takes a lock that all
+     *                            threads share
+     */
+    ZstdCompressCtx(boolean freeWhenUnreachable) {
         nativePtr = init();
         if (0 == nativePtr) {
             throw new IllegalStateException("ZSTD_createCompressCtx failed");
         }
+        resources = new Resources(nativePtr);
+        cleanable = freeWhenUnreachable ? MemoryCleaner.register(this, resources) : resources;
     }
 
     @Override
     public synchronized void close() {
-        if (nativePtr != 0) {
-            free(nativePtr);
-            nativePtr = 0;
-            if (seqprod != null) {
-                seqprod.freeState(seqprod_state);
-                seqprod = null;
-            }
-        }
-        if (compression_dict != null) {
-            compression_dict.releaseSharedLock();
-            compression_dict = null;
-        }
+        nativePtr = 0;
+        cleanable.run();
     }
 
     private void ensureOpen() {
@@ -247,20 +248,16 @@ public class ZstdCompressCtx implements Closeable {
     public synchronized ZstdCompressCtx registerSequenceProducer(@Nullable SequenceProducer producer) {
         ensureOpen();
         try {
-            if (this.seqprod != null) {
-                this.seqprod.freeState(seqprod_state);
-                this.seqprod = null;
-            }
+            resources.setSequenceProducer(null, 0);
 
             if (producer == null) {
                 Zstd.registerSequenceProducer(nativePtr, 0, 0);
             } else {
-                seqprod_state = producer.createState();
-                Zstd.registerSequenceProducer(nativePtr, seqprod_state, producer.getFunctionPointer());
-                this.seqprod = producer;
+                long state = producer.createState();
+                Zstd.registerSequenceProducer(nativePtr, state, producer.getFunctionPointer());
+                resources.setSequenceProducer(producer, state);
             }
         } catch (Exception e) {
-            this.seqprod = null;
             Zstd.registerSequenceProducer(nativePtr, 0, 0);
             throw e;
         }
@@ -349,11 +346,8 @@ public class ZstdCompressCtx implements Closeable {
             }
             throw new ZstdException(result);
         }
-        if (compression_dict != null) {
-            compression_dict.releaseSharedLock();
-        }
         // keep a reference to the dictionary so it's not garbage collected
-        compression_dict = dict;
+        resources.setDict(dict);
         return this;
     }
     private native long loadCDictFast0(long ptr, @Nullable ZstdDictCompress dict);
@@ -385,10 +379,7 @@ public class ZstdCompressCtx implements Closeable {
         if (Zstd.isError(result)) {
             throw new ZstdException(result);
         }
-        if (compression_dict != null) {
-            compression_dict.releaseSharedLock();
-            compression_dict = null;
-        }
+        resources.setDict(null);
         return this;
     }
     private native long loadCDict0(long ptr, byte @Nullable [] dict, int dictContentType);
@@ -415,10 +406,7 @@ public class ZstdCompressCtx implements Closeable {
         if (Zstd.isError(result)) {
             throw new ZstdException(result);
         }
-        if (compression_dict != null) {
-            compression_dict.releaseSharedLock();
-            compression_dict = null;
-        }
+        resources.setDict(null);
     }
     private static native long reset0(long ptr);
 
@@ -675,5 +663,57 @@ public class ZstdCompressCtx implements Closeable {
         byte[] dst = new byte[(int) maxDstSize];
         int size = compressByteArray(dst, 0, dst.length, src, 0, src.length);
         return Arrays.copyOfRange(dst, 0, size);
+    }
+
+    /* What close() frees, kept apart because the cleaning action must not refer to the context.
+     * The methods are synchronized so that the cleaner thread sees the dictionary and the
+     * sequence producer set after registration. Every context method that uses the pointer
+     * must stay synchronized: a locked object cannot be reclaimed (see
+     * Reference.reachabilityFence), so the cleaner cannot free the pointer during a native call. */
+    private static final class Resources implements Runnable {
+
+        private long ptr;
+
+        @Nullable
+        private ZstdDictCompress compression_dict = null;
+
+        @Nullable
+        private SequenceProducer seqprod = null;
+
+        private long seqprod_state = 0;
+
+        Resources(long ptr) {
+            this.ptr = ptr;
+        }
+
+        /**
+         * Takes over the shared lock the caller holds on {@code dict} and releases the previous one.
+         */
+        synchronized void setDict(@Nullable ZstdDictCompress dict) {
+            if (compression_dict != null) {
+                compression_dict.releaseSharedLock();
+            }
+            compression_dict = dict;
+        }
+
+        synchronized void setSequenceProducer(@Nullable SequenceProducer producer, long state) {
+            SequenceProducer previous = seqprod;
+            long previousState = seqprod_state;
+            seqprod = producer;
+            seqprod_state = state;
+            if (previous != null) {
+                previous.freeState(previousState);
+            }
+        }
+
+        @Override
+        public synchronized void run() {
+            if (ptr != 0) {
+                free(ptr);
+                ptr = 0;
+                setSequenceProducer(null, 0);
+            }
+            setDict(null);
+        }
     }
 }
