@@ -183,6 +183,9 @@ public class ZstdDirectBufferCompressingStreamNoFinalizer implements Closeable, 
             throw new IllegalStateException("Change of parameter on initialized stream");
         }
         this.dict = dict;
+        if (this.fastDict != null) {
+            this.fastDict.releaseSharedLock();
+        }
         this.fastDict = null;
         return this;
     }
